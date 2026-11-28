@@ -241,9 +241,10 @@ async function isle(tur: string, v: Record<string, unknown>): Promise<unknown> {
     case 'uyelik_kart': {
       // Yeni başvuranın kartla aidatı (girişsiz, Turnstile'lı): Shopier ödeme ürünü; ödeme gelince üyelik başlar
       if (!(shopierHazir() && await kartAcikMi())) throw new KullaniciHatasi('Kartla ödeme şu an kapalı; havale / EFT ile ödeyebilirsin.', 400);
-      const o = await rpc('uyelik_kart_ac', { p_eposta: metin(v.eposta, 200) }) as { id: string; tutar: number; kod: string; eposta?: boolean };
+      const o = await rpc('uyelik_kart_ac', { p_eposta: metin(v.eposta, 200) }) as { id: string; tutar: number; kod: string; eposta?: boolean | string };
       // Başvuru yok ya da üyelik aktif: ekranda herkese aynı "e-postana bilgi gönderdik", neden e-postada
-      if (o.eposta) return { eposta: true };
+      // odeme_istegi_ac'in yanıtında da üyenin e-posta ADRESİ (metin) var: yalnız true olan bilgi yanıtıdır (13.11 hatası)
+      if (o.eposta === true) return { eposta: true };
       const site = (Deno.env.get('SITE_ADRESI') || 'https://www.forestcluburla.com').replace(/\/$/, '');
       const { urun, sayfa } = await odemeUrunuAc({ baslik: 'Forest Club Urla üyelik · 30 gün', tutar: Number(o.tutar), ref: `FC-UYELIK-${o.kod}`,
         donus: `${site}/#basvuru`, aciklama: 'Forest Club Urla üyeliği · 30 gün. Ödemen gelince üyeliğin başlar, e-postana haber gelir.',

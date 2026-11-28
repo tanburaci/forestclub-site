@@ -1929,12 +1929,12 @@ class Component extends DCLogic {
         // Kart: pencere tıklama anında açılır (sonra açılırsa tarayıcı engeller), adres sunucudan gelince yüklenir
         let pencere = null;
         if (yol === 'kart') {
-          try { pencere = window.open('', 'shopier-odeme', 'popup=yes,width=520,height=780'); } catch (e) { pencere = null; }
+          pencere = window.FCShopierPencere ? window.FCShopierPencere() : null;
         }
         this.setState({ uHata: 'Gönderiliyor…' });
         window.FCSUrunSiparis({ etkinlik: tek.id, kalemler, ad, eposta, tel, yol, kvkk: true }).then((s) => {
           if (s.yol === 'kart' && /^https:\/\//.test(s.sayfa || '')) {
-            if (pencere && !pencere.closed) pencere.location.href = s.sayfa;
+            if (window.FCShopierGit) window.FCShopierGit(pencere, s.sayfa);
             this.setState({ uAdim: 'kart', uSiparis: s, uSayfa: s.sayfa, uPencereYok: !pencere || pencere.closed, uHata: '', uSec: {} });
             this.urunTakip(s.id, eposta);
             return;
@@ -2302,13 +2302,13 @@ class Component extends DCLogic {
           // tarayıcı engeller), adres sunucudan gelince yüklenir. Engellenirse ekranda "Shopier'de öde" bağlantısı çıkar.
           let pencere = null;
           if (sYol === 'kart') {
-            try { pencere = window.open('', 'shopier-odeme', 'popup=yes,width=520,height=780'); } catch (e) { pencere = null; }
+            pencere = window.FCShopierPencere ? window.FCShopierPencere() : null;
             try { if (pencere) pencere.document.title = 'Shopier ödeme sayfası açılıyor…'; } catch (e) { /* başka kaynak */ }
           }
           window.FCSBiletAc({ kalemler, ad: sAd.trim(), eposta: sEposta.trim(), tel: sTel.trim(), yol: sYol, kod: kodB ? kodB.kod : null, kvkk: true })
             .then((h) => {
               if (h.yol === 'kart' && /^https:\/\//.test(h.sayfa || '')) {
-                if (pencere && !pencere.closed) pencere.location.href = h.sayfa;
+                if (window.FCShopierGit) window.FCShopierGit(pencere, h.sayfa);
                 this.setState({ sAdim: 'kartbekle', hak: { ...h, adet: sepetToplamAdet, araToplam }, sOdemeSayfa: h.sayfa, sPencereYok: !pencere || pencere.closed, sHata: '' });
                 this.kartTakipBaslat(h.id, sEposta.trim());
                 return;
@@ -2432,11 +2432,11 @@ class Component extends DCLogic {
         if (!window.FCSDestek) return this.setState({ dsHata: 'Önizleme: gerçek sitede Shopier ödeme sayfası açılır.' });
         // Shopier ayrı pencerede; bu pencere ödemeyi bekler, gelince "Desteğin bize ulaştı"
         let pencere = null;
-        try { pencere = window.open('', 'shopier-odeme', 'popup=yes,width=520,height=780'); } catch (e) { pencere = null; }
+        pencere = window.FCShopierPencere ? window.FCShopierPencere() : null;
         this.setState({ dsHata: 'Ödeme sayfası açılıyor…' });
         window.FCSDestek(destekTutar).then((h) => {
           const sayfa = h.sayfa;
-          if (pencere && !pencere.closed) pencere.location.href = sayfa;
+          if (window.FCShopierGit) window.FCShopierGit(pencere, sayfa);
           this.setState({ dsHata: '', dsBekle: true, dsSayfa: sayfa });
           clearInterval(this.destekTakip);
           const bas = Date.now();
@@ -2492,12 +2492,12 @@ class Component extends DCLogic {
         const eposta = (this.state.bEposta || '').trim();
         if (!eposta) return this.setState({ uKartHata: 'Önce başvuru formunu doldur.' });
         let pencere = null;
-        try { pencere = window.open('', 'shopier-odeme', 'popup=yes,width=520,height=780'); } catch (e) { pencere = null; }
+        pencere = window.FCShopierPencere ? window.FCShopierPencere() : null;
         this.setState({ uKartHata: 'Hazırlanıyor…' });
         window.FCSUyelikKart(eposta).then((h) => {
           // Başvuru bulunamadı ya da üyelik aktif: herkese aynı yanıt, ayrıntı e-postada
           if (h.eposta) { if (pencere && !pencere.closed) pencere.close(); return this.setState({ uKartHata: 'Kartla ödeme açılamadı; ayrıntıyı e-postana gönderdik.' }); }
-          if (pencere && !pencere.closed) pencere.location.href = h.sayfa;
+          if (window.FCShopierGit) window.FCShopierGit(pencere, h.sayfa);
           this.setState({ uyeAdim: 'kartbekle', uOdemeSayfa: h.sayfa, uPencereYok: !pencere || pencere.closed, uKartHata: '' });
           clearInterval(this.uyeTakip);
           const bas = Date.now();
