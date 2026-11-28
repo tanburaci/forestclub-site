@@ -206,6 +206,18 @@
     return formGonder('bilet_adres', { kalemler, ad, eposta: String(eposta || '').trim().toLowerCase(), tel, yol: yol || 'havale', kod: kod || null, kvkk: kvkk === true,
       oturum: session ? session.access_token : null });
   };
+  // Shopier ödeme penceresi. Instagram / Facebook / TikTok uygulama içi tarayıcısında açılır pencere tüm ekranı kaplayan
+  // boş (beyaz) bir sayfa olur ve geri dönülemez (28.11.2026 şikâyeti): orada pencere açılmaz, ödeme sayfası aynı
+  // sekmede açılır. Normal tarayıcıda pencere tıklama anında açılır (sonra açılırsa engellenir), adres sonra yüklenir.
+  const uygulamaIci = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|TikTok|Line\//i.test(navigator.userAgent || '');
+  window.FCShopierPencere = () => {
+    if (uygulamaIci) return null;
+    try { return window.open('', 'shopier-odeme', 'popup=yes,width=520,height=780'); } catch (e) { return null; }
+  };
+  window.FCShopierGit = (pencere, sayfa) => {
+    if (pencere && !pencere.closed) { pencere.location.href = sayfa; return; }
+    if (uygulamaIci && /^https:\/\//.test(sayfa || '')) location.href = sayfa;
+  };
   // Yeni başvuranın kartla aidatı (Shopier): {id, tutar, sayfa}; durum: 'basladi' | 'odendi' | 'basarisiz'
   window.FCSUyelikKart = async (eposta) => formGonder('uyelik_kart', { eposta: String(eposta || '').trim().toLowerCase() });
   window.FCSUyelikDurum = async (id, eposta) => {

@@ -56,7 +56,8 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers
       await s.ctx.close();
     }
     // ---------- Yeni üye başvurusu: kartla aidat (Shopier ayrı pencerede), ödeme gelince üyelik başladı ----------
-    for (const [ad, boy] of [['bilgisayar', { width: 1280, height: 860 }], ['telefon', { width: 390, height: 844 }]]) {
+    // instagram: uygulama içi tarayıcıda açılır pencere beyaz ekran olur (28.11.2026) -> pencere açılmaz, Shopier aynı sekmede
+    for (const [ad, boy] of [['bilgisayar', { width: 1280, height: 860 }], ['telefon', { width: 390, height: 844 }], ['instagram', { width: 390, height: 844 }]]) {
       let sor = 0;
       const v = { tablolar: { etkinlikler: [etk], ayarlar: [{ anahtar: 'yakinda', deger: false }, { anahtar: 'kart_odeme', deger: true }] },
         rpc: { etkinlik_doluluk: () => [200, []], sayac_artir: () => [200, null], uyelik_odeme_durum: (g) => [200, (++sor >= 2 && g.p_id === 'u-1' && g.p_eposta === 'yeni@posta.test') ? 'odendi' : 'basladi'] } };
@@ -73,6 +74,8 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers
         r.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ sonuc }) }).catch(() => {});
       });
       await s.ctx.route('https://shopier.test/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>Shopier</title><h1>Shopier ödeme</h1>' }).catch(() => {}));  // sekme kapanırken yarım kalabilir
+      if (ad === 'instagram') await s.page.addInitScript(() => Object.defineProperty(navigator, 'userAgent',
+        { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0.0' }));
       await s.page.goto(`${SITE}/`);
       const b = s.page.locator('#basvuru');
       await b.scrollIntoViewIfNeeded();
@@ -85,6 +88,13 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers
       const kart = b.getByRole('button', { name: /Kartla öde/ });
       await kart.waitFor({ timeout: 8000 });
       dogru(await b.getByText('ya da havale / EFT ile').count() === 1, `${ad} üyelik: kartla öde + havale seçeneği`);
+      if (ad === 'instagram') {
+        let yeniSekme = false; s.ctx.on('page', () => { yeniSekme = true; });
+        await kart.click();
+        await s.page.waitForURL('https://shopier.test/uyelik/1', { timeout: 8000 });
+        dogru(!yeniSekme && gelen.some((g) => g.tur === 'uyelik_kart' && g.veri.eposta === 'yeni@posta.test'), 'instagram üyelik: pencere açılmadı, Shopier aynı sekmede açıldı');
+        await s.ctx.close(); continue;
+      }
       const pencereSoz = s.ctx.waitForEvent('page');
       await kart.click();
       const pencere = await pencereSoz;
