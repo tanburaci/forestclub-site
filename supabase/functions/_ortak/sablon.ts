@@ -56,7 +56,7 @@ function zenginMetinYap(metin: string): string {
 const TEK_URL = /^https:\/\/\S+$/;
 function dugmeYap(u: string): string {
   const ad = /\/dekont/.test(u) ? 'Dekontu yükle' : /sifre|recovery|token=|type=/i.test(u) ? 'Şifreni belirle'
-    : /\/e\/\d/.test(u) ? 'Yerini ayır' : /\/uyelik/.test(u) ? 'Üyeliğe git' : /\/anket|puan/.test(u) ? 'Ankete katıl' : 'Bağlantıyı aç';
+    : /\/e\/\d/.test(u) ? 'Yerini ayır' : /\/uyelik/.test(u) ? 'Üyeliğe git' : /\/yonetim/.test(u) ? 'Planlamayı aç' : /\/anket|puan/.test(u) ? 'Ankete katıl' : 'Bağlantıyı aç';
   return `<p style="margin:4px 0 18px"><a href="${kacir(u)}" style="display:inline-block;background:#111111;color:#FFFFFF;`
     + `font:700 15px Figtree,Helvetica,Arial,sans-serif;text-decoration:none;padding:12px 24px;border-radius:999px">${ad} →</a></p>`;
 }
