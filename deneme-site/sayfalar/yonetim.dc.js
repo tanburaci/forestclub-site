@@ -1840,7 +1840,7 @@ class Component extends DCLogic {
       ],
       // Deneme sitesi: sabit örnek yerine bugünden sonraki ilk iki etkinlik (kayıt sayısıyla)
       bugunYazi: (() => { const [y, m, d] = BUGUN.split('-'); return `${Number(d)} ${AY_UZUN[Number(m) - 1]} ${y}`; })(),
-      yaklasan: etkGorunum.filter((x) => x.tarih >= BUGUN).slice(0, 2).map((x) => {
+      yaklasan: etkGorunum.filter((x) => x.tarih >= BUGUN).slice(0, 5).map((x) => {
         const k = this.state.kayitlar[`${x.tarih}|${x.ad}`];
         return { gun: x.gun, ay: x.ay, ad: x.ad, durum: k ? `${k.kayitli.length} kayıt · ${k.kontenjan} kişilik` : 'Kayıt açılmadı' };
       }),
