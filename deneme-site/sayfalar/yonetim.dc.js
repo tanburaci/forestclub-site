@@ -716,7 +716,9 @@ class Component extends DCLogic {
         if (a.tur === 'form' && !a.formId) return this.setState({ aylikMesaj: 'Bir form seç.' });
         if (a.tur === 'resim' && !a.resim && !(Array.isArray(a.resimler) && a.resimler.length)) return this.setState({ aylikMesaj: 'En az bir resim yükle.' });
         const resimler = a.tur === 'resim' ? (Array.isArray(a.resimler) && a.resimler.length ? a.resimler : (a.resim ? [a.resim] : [])) : [];
-        const deger = { goster: a.goster !== false, ay: a.ay, ust: String(a.ust || '').trim(), ana: String(a.ana || '').trim(), alt: String(a.alt || '').trim(), tur: a.tur, formId: a.formId || '', resim: a.tur === 'resim' ? (resimler[0] || '') : (a.resim || ''), resimler, renk: a.renk || 'sari' };
+        const deger = { goster: a.goster !== false, ay: a.ay, ust: String(a.ust || '').trim(), ana: String(a.ana || '').trim(), alt: String(a.alt || '').trim(), tur: a.tur, formId: a.formId || '', resim: a.tur === 'resim' ? (resimler[0] || '') : (a.resim || ''), resimler, renk: a.renk || 'sari',
+          // Haftalık mail afişleri (haftalik/haftalik_ay) panelde düzenlenmez; kaydedince silinmesin
+          ...(Array.isArray(a.haftalik) ? { haftalik: a.haftalik, haftalik_ay: a.haftalik_ay || '' } : {}) };
         if (!window.FCAyarKaydet) return this.setState({ aylikMesaj: 'Önizleme: kaydedildi.' });
         window.FCAyarKaydet('aylik_duyuru', deger).then(() => this.setState({ aylikMesaj: 'Kaydedildi ✓ Sitede bir sonraki açılışta görünür.' }),
           (h) => this.setState({ aylikMesaj: h.message }));
