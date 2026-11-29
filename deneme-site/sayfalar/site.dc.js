@@ -823,8 +823,16 @@ class Component extends DCLogic {
           },
         };
       })(),
-      // Kart ve kutudaki tanıtım metni: kullanıcının vereceği metin buraya yazılacak (para/fiyat YAZILMAZ)
-      dahilMetin: '[Metniniz buraya gelecek]',
+      // Kart ve kutudaki tanıtım metni (kulübün Aralık metni, 29.11.2026). Para/fiyat YAZILMAZ.
+      dahilBaslik: "Aralık'ta ormanda buluşuyoruz 🌿",
+      dahilKisa: 'Yılın son ayına birlikte hareket ederek, üreterek, dinleyerek ve paylaşarak giriyoruz.',
+      dahilParagraflar: [
+        'Yılın son ayına birlikte hareket ederek, üreterek, dinleyerek ve paylaşarak giriyoruz.',
+        'Yoga, Tai Chi, Chi Gong, Ağrısız Yaşam Serileri, Tibet ses çanakları, yaratıcı atölyeler ve üyelerimizin katkılarıyla şekillenen buluşmalar…',
+        "19 Aralık'ta Christmas Market özelinde Sunset Club'da, 31 Aralık sabahı ise yılın son Common Table buluşmasında aynı masanın etrafında bir araya geliyoruz.",
+        'Forest Club Urla, doğanın içinde ortak deneyimler etrafında bir araya geldiğimiz, etkinlik temelli bir topluluk kulübü.',
+        'Üyeliğe dahil buluşmalarımızın yanı sıra, özel atölyelerimizde üyelerimize %50 indirim sunuyoruz.',
+      ],
       dahiller: [
         { ikon: '🍳', ad: 'Breakfast Club' },
         { ikon: '🌅', ad: 'Sunset Club' },

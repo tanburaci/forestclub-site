@@ -105,6 +105,8 @@ a{color:#111111}a:hover{color:#000000}
 .fs-dahil-ust{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
 .fs-dahil-metin{margin:0;font-size:17px;line-height:1.5;color:#3A3A3A;max-width:760px}
 .fs-dahil-metin:empty{display:none}
+.fs-dahil-ara{margin:6px 0 0;font:800 15px Figtree,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#2F6B3F}
+.fs-dahil-slogan{font-size:15px;color:#3A3A3A}.fs-dahil-slogan b{display:block;letter-spacing:.12em;font-size:13px;color:#111111;margin-top:2px}
 .fs-dahil-liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .fs-dahil-liste li{display:flex;gap:12px;align-items:center;background:#F6F4EE;border:2px solid #111111;border-radius:14px;padding:14px}
 .fs-dahil-ikon{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #111111;display:flex;align-items:center;justify-content:center;font-size:22px;background:#FFFFFF}
@@ -129,7 +131,7 @@ a{color:#111111}a:hover{color:#000000}
 .fs-dahil-kart .fs-btn{min-height:50px;padding:12px 16px;font-size:17px}
 @media (prefers-reduced-motion: reduce){.fs-dahil-kart,.fs-dahil-zemin{animation:none}}
 @media (max-width: 900px){.fs-dahil-liste{grid-template-columns:repeat(2,1fr)}}
-@media (max-width: 640px){.fs-dahil-kutu{overflow:hidden;padding:0 16px 16px;gap:10px;border-radius:20px}.fs-dahil-kutu-foto{display:block;width:calc(100% + 32px);margin:0 -16px 2px;height:auto;aspect-ratio:960/534;object-fit:cover;border-bottom:3px solid #111111}.fs-dahil-kutu .fs-baslik{font-size:30px !important}.fs-dahil-metin{font-size:16px}.fs-dahil-liste{grid-template-columns:1fr;gap:7px}.fs-dahil-liste li{background:none;border:0;border-radius:0;padding:0;gap:8px}.fs-dahil-ikon{width:auto;height:auto;border:0;background:none;font-size:16px}.fs-dahil-liste b{font-size:16px}.fs-dahil-alt{flex-direction:column;align-items:stretch;gap:8px}.fs-dahil-alt .fs-btn{width:100%;min-height:50px;font-size:17px}.fs-dahil-alt small{text-align:center}}
+@media (max-width: 640px){.fs-dahil-kutu{overflow:hidden;padding:0 16px 16px;gap:10px;border-radius:20px}.fs-dahil-kutu-foto{display:block;width:calc(100% + 32px);margin:0 -16px 2px;height:auto;aspect-ratio:960/534;object-fit:cover;border-bottom:3px solid #111111}.fs-dahil-kutu .fs-baslik{font-size:30px !important}.fs-dahil-metin{font-size:16px}.fs-dahil-liste{grid-template-columns:1fr;gap:7px}.fs-dahil-liste li{background:none;border:0;border-radius:0;padding:0;gap:8px}.fs-dahil-ikon{width:auto;height:auto;border:0;background:none;font-size:16px}.fs-dahil-liste b{font-size:16px}.fs-dahil-alt{flex-direction:column;align-items:stretch;gap:8px}.fs-dahil-alt .fs-btn{width:100%;min-height:50px;font-size:17px}.fs-dahil-alt small{text-align:center}.fs-dahil-slogan{text-align:center}}
 @media (max-width: 640px){.fs-dahil{padding-top:36px}.fs-dahil-kart{padding:0 16px 16px}.fs-dahil-kart-foto{width:calc(100% + 32px);margin:0 -16px 2px}.fs-dahil-kart-baslik{font-size:22px}.fs-dahil-kart ul{font-size:15px}}
 @media (max-width: 640px){.fs-filtre{flex-wrap:nowrap !important;gap:4px !important}.fs-filtre button{padding:7px 9px !important;font-size:13px !important;min-height:40px !important;white-space:nowrap;flex:none}}
 /* Dar telefonda (360px) son tür düğmesi kırpılıyordu: şerit kendi içinde yana kayar, sayfa kaymaz */
@@ -567,8 +569,9 @@ footer#iletisim a[href^="/"]{display:inline-flex;align-items:center;min-height:4
     <aside class="fs-dahil-kart" role="dialog" aria-modal="true" aria-labelledby="fs-dahil-pop-baslik">
       <img class="fs-dahil-kart-foto" src="/_blob/7a9469ed7cf09aebfb72899d38a18ca3.jpg" alt="Ağaçların altında, iskelede toplu yoga" width="960" height="534">
       <button type="button" class="fs-dahil-kart-kapat" aria-label="Kapat" onClick="{{ dahilKapat }}">×</button>
-      <b id="fs-dahil-pop-baslik" class="fs-dahil-kart-baslik">Üyeliğe neler dahil?</b>
-      <p class="fs-dahil-metin">{{ dahilMetin }}</p>
+      <b id="fs-dahil-pop-baslik" class="fs-dahil-kart-baslik">{{ dahilBaslik }}</b>
+      <p class="fs-dahil-metin">{{ dahilKisa }}</p>
+      <span class="fs-dahil-ara">Üyeliğe neler dahil?</span>
       <ul>
         <sc-for list="{{ dahiller }}" as="d" hint-placeholder-count="5"><li><span aria-hidden="true">{{ d.ikon }}</span> <strong>{{ d.ad }}</strong></li></sc-for>
       </ul>
@@ -1137,12 +1140,13 @@ Buluşmalar ✓</p>
     <section class="fs-dahil" aria-labelledby="fs-dahil-baslik">
       <div class="fs-dahil-kutu">
         <img class="fs-dahil-kutu-foto" src="/_blob/7a9469ed7cf09aebfb72899d38a18ca3.jpg" alt="" width="960" height="534" loading="lazy">
-        <div class="fs-dahil-ust"><h2 id="fs-dahil-baslik" class="fs-baslik" style="font-size: clamp(40px, 6vw, 56px); margin: 0">Üyeliğe neler dahil?</h2></div>
-        <p class="fs-dahil-metin">{{ dahilMetin }}</p>
+        <div class="fs-dahil-ust"><h2 id="fs-dahil-baslik" class="fs-baslik" style="font-size: clamp(40px, 6vw, 56px); margin: 0">{{ dahilBaslik }}</h2></div>
+        <sc-for list="{{ dahilParagraflar }}" as="m" hint-placeholder-count="5"><p class="fs-dahil-metin">{{ m }}</p></sc-for>
+        <h3 class="fs-dahil-ara">Üyeliğe neler dahil?</h3>
         <ul class="fs-dahil-liste">
           <sc-for list="{{ dahiller }}" as="d" hint-placeholder-count="6"><li><span class="fs-dahil-ikon" aria-hidden="true">{{ d.ikon }}</span><b>{{ d.ad }}</b></li></sc-for>
         </ul>
-        <div class="fs-dahil-alt"><a class="fs-btn" href="#basvuru">Üye ol</a></div>
+        <div class="fs-dahil-alt"><a class="fs-btn" href="#basvuru">Üye ol</a><span class="fs-dahil-slogan">Ormanda görüşürüz! <b lang="en">MOVE • EAT • LISTEN • CONNECT</b></span></div>
       </div>
     </section>
     </sc-if>
@@ -2673,8 +2677,16 @@ class Component extends DCLogic {
           },
         };
       })(),
-      // Kart ve kutudaki tanıtım metni: kullanıcının vereceği metin buraya yazılacak (para/fiyat YAZILMAZ)
-      dahilMetin: '[Metniniz buraya gelecek]',
+      // Kart ve kutudaki tanıtım metni (kulübün Aralık metni, 29.11.2026). Para/fiyat YAZILMAZ.
+      dahilBaslik: "Aralık'ta ormanda buluşuyoruz 🌿",
+      dahilKisa: 'Yılın son ayına birlikte hareket ederek, üreterek, dinleyerek ve paylaşarak giriyoruz.',
+      dahilParagraflar: [
+        'Yılın son ayına birlikte hareket ederek, üreterek, dinleyerek ve paylaşarak giriyoruz.',
+        'Yoga, Tai Chi, Chi Gong, Ağrısız Yaşam Serileri, Tibet ses çanakları, yaratıcı atölyeler ve üyelerimizin katkılarıyla şekillenen buluşmalar…',
+        "19 Aralık'ta Christmas Market özelinde Sunset Club'da, 31 Aralık sabahı ise yılın son Common Table buluşmasında aynı masanın etrafında bir araya geliyoruz.",
+        'Forest Club Urla, doğanın içinde ortak deneyimler etrafında bir araya geldiğimiz, etkinlik temelli bir topluluk kulübü.',
+        'Üyeliğe dahil buluşmalarımızın yanı sıra, özel atölyelerimizde üyelerimize %50 indirim sunuyoruz.',
+      ],
       dahiller: [
         { ikon: '🍳', ad: 'Breakfast Club' },
         { ikon: '🌅', ad: 'Sunset Club' },
