@@ -427,6 +427,7 @@ class Component extends DCLogic {
       // Etkinlik sayfasında "Randevu oluştur": bir kişi ekler ve sepeti hemen açar
       tekRandevu: () => { if (!tek || tek.dolu) return; tek.sepeteEkle(); this.setState({ sepetAcik: true, sAdim: 'sepet', sHata: '' }); },
       uyeDugme: this.state.uyeGirisli ? 'Panelim' : 'Üye girişi',
+      telUyeOl: !this.state.uyeGirisli,
       // Ürün kartları
       urunVals: null,
       sepetVar: sepetToplamAdet > 0 && !this.state.sepetAcik,

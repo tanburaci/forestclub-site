@@ -143,6 +143,9 @@ a{color:#111111}a:hover{color:#000000}
   .fs-ilk-ekran{padding-bottom:30vh !important;min-height:0 !important}
   .fs-mekan{height:36vh;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 16%);mask-image:linear-gradient(to bottom,transparent 0%,#000 16%)}}
 /* Telefonda menü: 6 bölüm 3'erli iki sıra, eşit genişlikte yan yana (üye girişi sağ üstte ayrı durur) */
+.fs-uye-ol-tel{display:none;box-sizing:border-box;background:#BDE3C9 !important;color:#111111 !important;border:2.5px solid #111111 !important}
+@media (max-width: 1024px){.fs-uye-ol-tel{display:inline-flex;margin-left:8px}}
+@media (max-width: 640px){.fs-uye-ol-tel{grid-column:1 / -1;justify-content:center;align-items:center;margin:2px 0 0 !important;min-height:0 !important;height:46px;padding:0 16px !important;font-size:16px}}
 @media (max-width: 640px){
   nav[aria-label="Site menüsü"]{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px !important;width:100%}
   .fs-menu{padding:6px 4px;font-size:14px;min-height:40px;justify-content:center;text-align:center;background:rgba(255,255,255,.55);border-radius:12px;white-space:nowrap}
@@ -1094,6 +1097,8 @@ Buluşmalar ✓</p>
         <a class="fs-menu" href="/acik-cagri/">Açık Çağrı</a>
         <a class="fs-menu" href="#sss">SSS</a>
         <a class="fs-menu" href="#iletisim">İletişim</a>
+        <!-- Telefon / tablette kapak yazısı (ve içindeki Üye ol) ormanın altında kalıyor: üye olmayana ilk ekranda Üye ol -->
+        <sc-if value="{{ telUyeOl }}" hint-placeholder-val="{{ true }}"><a class="fs-btn fs-uye-ol-tel" href="#basvuru">Üye ol</a></sc-if>
         <a class="fs-btn fs-btn-acik fs-uye-giris" href="Uye.dc.html" style="margin-left: 8px; padding: 10px 18px; min-height: 44px">{{ uyeDugme }}</a>
       </nav>
     </header>
@@ -2292,6 +2297,7 @@ class Component extends DCLogic {
       // Etkinlik sayfasında "Randevu oluştur": bir kişi ekler ve sepeti hemen açar
       tekRandevu: () => { if (!tek || tek.dolu) return; tek.sepeteEkle(); this.setState({ sepetAcik: true, sAdim: 'sepet', sHata: '' }); },
       uyeDugme: this.state.uyeGirisli ? 'Panelim' : 'Üye girişi',
+      telUyeOl: !this.state.uyeGirisli,
       // Ürün kartları
       urunVals: null,
       sepetVar: sepetToplamAdet > 0 && !this.state.sepetAcik,
