@@ -30,7 +30,7 @@ select v.tarih::date, v.saat, v.tur::etkinlik_tur, v.ad, v.kim, v.kontenjan, v.b
   ('2026-12-23', '11:00', 'hareket', 'Chi Gong', 'Oya Uçarcı', 12, 1000, 'ucretsiz', 'yayinda', 5, 3, null),
   ('2026-12-24', null, 'bulusma', 'Üyelerin Katkıları | Topluluk Buluşması', null, 12, 1000, 'ucretsiz', 'yayinda', 5, 3, null),
   ('2026-12-26', '10:00', 'hareket', 'Tai Chi', 'Aybars Düzey', 12, 1000, 'ucretsiz', 'yayinda', 5, 3, null),
-  ('2026-12-27', '15:00', 'yoga', 'Orman Yogası', 'Deniz Öngeç', 12, 1500, 'yuzde50', 'yayinda', 5, 3, null),
+  ('2026-12-27', '15:00', 'yoga', 'Orman Yogası', 'Deniz Öngeç', 12, 1000, 'ucretsiz', 'yayinda', 5, 3, null),
   -- 5. hafta
   ('2026-12-31', null, 'bulusma', 'Breakfast Club × The Common Table | Yılın Son Buluşması', null, 35, null, null, 'yayinda', 5, null, null)
 ) as v (tarih, saat, tur, ad, kim, kontenjan, bilet, uyelere, durum, tk, mk, aciklama)
