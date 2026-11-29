@@ -10,6 +10,8 @@ class Component extends DCLogic {
       if (e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('fs-kart-ac')) { e.preventDefault(); e.target.click(); return; }
       if (e.key !== 'Escape') return;
       if (this.state.afisTam) return this.setState({ afisTam: '' });
+      const dk = document.querySelector('.fs-dahil-kart-kapat');  // üyelik kartı: Esc kapatır
+      if (dk) return dk.click();
       // Açık pencere (sepet, etkinlik kartı, formlar): Escape en üstteki pencerenin kapat düğmesine basar
       const pencereler = [...document.querySelectorAll('.fs-modal[role="dialog"]')].filter((m) => m.getClientRects().length);
       const kapat = pencereler.length && pencereler[pencereler.length - 1].querySelector('.fs-modal-kapat');
@@ -41,6 +43,11 @@ class Component extends DCLogic {
     if (uyeK && uyeK.ad && uyeK.eposta) this.setState({ uAd: uyeK.ad, uEposta: uyeK.eposta, uTel: uyeK.tel || '', uKvkk: true, uUye: true });
     this.etkinligeGit();
     window.addEventListener('hashchange', () => this.etkinligeGit());
+    // Üyeliğe neler dahil pop-up'ı: 1,5 sn sonra; kapatan 7 gün boyunca görmez
+    if (!location.hash) setTimeout(() => {
+      let son = 0; try { son = Number(localStorage.getItem('fc_dahil_kapali')) || 0; } catch (e) {}
+      if (Date.now() - son > 7 * 864e5) this.setState({ dahilAcik: true });
+    }, 1500);
     // Shopier ödeme sayfasından dönüş: biletler bildirim gelince kesinleşir ve e-postayla gider
     if (location.hash === '#bilet-kart-tamam') {
       this.setState({ sepetAcik: true, sAdim: 'kartdonus' });
@@ -816,6 +823,22 @@ class Component extends DCLogic {
           },
         };
       })(),
+      dahiller: [
+        { ikon: '🍳', ad: 'Breakfast Club' },
+        { ikon: '🌅', ad: 'Sunset Club' },
+        { ikon: '🌲', ad: 'Topluluğa özel buluşmalar' },
+        { ikon: '🎨', ad: 'Atölyelerde %50 indirim' },
+        { ikon: '🎟️', ad: 'Arkadaşına tanışma bileti' },
+        { ikon: '🤝', ad: 'Orman Dostlarımızda indirimler' },
+      ],
+      dahilKutu: !tekId && !uyelikSayfa && !this.state.uyeGirisli && !yakinda,
+      dahilPop: !!this.state.dahilAcik && !tekId && !uyelikSayfa && !this.state.uyeGirisli && !yakinda && !this.state.sepetAcik && !this.state.cagriAcik,
+      dahilKapat: () => { try { localStorage.setItem('fc_dahil_kapali', String(Date.now())); } catch (e) {} this.setState({ dahilAcik: false }); },
+      dahilUyeOl: () => {
+        try { localStorage.setItem('fc_dahil_kapali', String(Date.now())); } catch (e) {}
+        this.setState({ dahilAcik: false });
+        const b = document.getElementById('basvuru'); if (b) b.scrollIntoView({ behavior: 'smooth' }); else location.href = '/#basvuru';
+      },
       haklar: [
         'Breakfast buluşması',
         'Sunset buluşması',
