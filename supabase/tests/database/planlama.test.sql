@@ -29,8 +29,8 @@ update planlama_isleri set yapildi = true where baslik = 'Kurulum';
 select ok((select yapildi_at is not null and yapan = '00000000-0000-4000-8000-0000000000c1' from planlama_isleri where baslik = 'Kurulum'), 'yapıldı: zaman ve yapan yazıldı');
 
 -- Sabah özeti: bugün/geciken açık iş sorumluya ve sahipsizse herkese
-insert into planlama_isleri (baslik, son_tarih, sorumlu) values ('PL geciken', current_date - 1, '00000000-0000-4000-8000-0000000000c2'), ('PL sahipsiz', current_date, null),
-  ('PL yarın', current_date + 1, null);
+insert into planlama_isleri (baslik, son_tarih, sorumlu) values ('PL geciken', istanbul_bugun() - 1, '00000000-0000-4000-8000-0000000000c2'), ('PL sahipsiz', istanbul_bugun(), null),
+  ('PL yarın', istanbul_bugun() + 1, null);
 reset role;
 select planlama_gunluk_ozet();
 select ok((select veri ->> 'isler' from eposta_kuyrugu where sablon = 'planlama' and alici = 'pl-yon2@test.invalid') like '%PL geciken%PL sahipsiz%'
