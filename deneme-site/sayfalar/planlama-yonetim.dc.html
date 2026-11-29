@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Forest Club Urla · Yönetim › Planlama</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.pl-kart{background:#FFFFFF;border:2.5px solid #111111;border-radius:14px;box-shadow:5px 5px 0 #111111}
+.pl-ozet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pl-ozet button{all:unset;cursor:pointer;box-sizing:border-box;background:#FFFFFF;border:2.5px solid #111111;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:4px 4px 0 #111111}
+.pl-ozet button[aria-pressed="true"]{background:#111111;color:#FFFFFF}
+.pl-ozet b{font-size:30px;line-height:1}
+.pl-ozet span{font-size:13px;font-weight:600}
+.pl-satir{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid #E4E4E2}
+.pl-satir:last-child{border-bottom:0}
+.pl-satir input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;cursor:pointer;accent-color:#111111}
+.pl-baslik{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.pl-bitti .pl-baslik{text-decoration:line-through;color:#8A8A8A;font-weight:600}
+.pl-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:4px;font-size:13px;color:#5E5E5E}
+.pl-rozet{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pl-gec{background:#F3DCD5;color:#82301F}.pl-bugun{background:#F3E6C8;color:#6B5420}.pl-ileri{background:#F0F0EE;color:#3A3A3A}.pl-tamam{background:#DCE9C8;color:#2F4A1F}
+.pl-sag{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pl-sag select{min-height:36px;padding:4px 8px;font-size:13px;max-width:130px}
+.pl-k{padding:6px 12px;min-height:36px;font-size:13px}
+.pl-cubuk{height:8px;border-radius:999px;background:#E4E4E2;overflow:hidden}
+.pl-cubuk i{display:block;height:100%;background:#111111}
+.pl-hazirlik{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #E4E4E2}
+.pl-hazirlik:last-child{border-bottom:0}
+.pl-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
+.pl-form label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+@media (max-width:700px){
+  .pl-ozet{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pl-satir{grid-template-columns:28px minmax(0,1fr)}
+  .pl-sag{grid-column:2;justify-content:flex-start}
+  .pl-hazirlik{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</helmet>
+
+<!-- Yönetim › Planlama: bütün açık işler tek listede (etkinliğe bağlı ya da genel), üstü çizilerek kapanır.
+     Etkinliklere hazır iş listesi (şablon) tek tıkla eklenir; son tarihler etkinlik tarihinden geri sayılır. -->
+<div style="display: flex; flex-direction: column; gap: 20px; font-family: Figtree, sans-serif; color: #111111">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+    <div>
+      <h2 style="margin: 0; font-family: 'Amatic SC', cursive; font-size: 56px; line-height: 1">Planlama</h2>
+      <p style="margin: 6px 0 0; color: #5E5E5E">Etkinlik hazırlıkları ve genel işler. Yaptıkça kutucuğu işaretle, üstü çizilir. Her sabah 09.00'da sana ve sahipsiz bugünkü / geciken işler mail olarak gelir.</p>
+    </div>
+    <button type="button" class="fc-btn" onClick="{{ yeniIs }}">+ Yeni iş</button>
+  </div>
+
+  <sc-if value="{{ mesajVar }}" hint-placeholder-val="{{ false }}">
+    <p role="status" style="margin: 0; background: #111111; color: #FFFFFF; border-radius: 12px; padding: 12px 14px; font-weight: 600">{{ mesaj }}</p>
+  </sc-if>
+
+  <div class="pl-ozet" role="group" aria-label="İş özeti">
+    <sc-for list="{{ ozet }}" as="o" hint-placeholder-count="4">
+      <button type="button" aria-pressed="{{ o.secili }}" onClick="{{ o.sec }}"><b>{{ o.sayi }}</b><span>{{ o.ad }}</span></button>
+    </sc-for>
+  </div>
+
+  <!-- YENİ / DÜZENLE -->
+  <sc-if value="{{ formAcik }}" hint-placeholder-val="{{ false }}">
+    <section class="pl-kart" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 12px" aria-label="İş formu">
+      <h3 style="margin: 0; font-size: 19px">{{ formBaslik }}</h3>
+      <div class="pl-form">
+        <label style="grid-column: 1 / -1">İş *<input class="fc-input pl-f-baslik" type="text" maxlength="200" placeholder="Örn. Afişi hazırla, etkinliğe yükle" value="{{ form.baslik }}" onChange="{{ fAlan.baslik }}"></label>
+        <label>Etkinlik<select class="fc-input" value="{{ form.etkinlik_id }}" onChange="{{ fAlan.etkinlik_id }}"><option value="">Genel (etkinliğe bağlı değil)</option><sc-for list="{{ etkSecenek }}" as="e" hint-placeholder-count="3"><option value="{{ e.id }}">{{ e.ad }}</option></sc-for></select></label>
+        <label>Sorumlu<select class="fc-input" value="{{ form.sorumlu }}" onChange="{{ fAlan.sorumlu }}"><option value="">Sahipsiz</option><sc-for list="{{ yonSecenek }}" as="y" hint-placeholder-count="2"><option value="{{ y.id }}">{{ y.ad }}</option></sc-for></select></label>
+        <label>Son tarih<input class="fc-input" type="date" value="{{ form.son_tarih }}" onChange="{{ fAlan.son_tarih }}"></label>
+        <label style="grid-column: 1 / -1">Not<input class="fc-input" type="text" maxlength="1000" value="{{ form.notlar }}" onChange="{{ fAlan.notlar }}"></label>
+      </div>
+      <sc-if value="{{ formHataVar }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; color: #82301F; font-weight: 600">{{ formHata }}</p></sc-if>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <button type="button" class="fc-btn" onClick="{{ formKaydet }}">Kaydet</button>
+        <button type="button" class="fc-btn fc-btn-ikincil" onClick="{{ formKapat }}">Vazgeç</button>
+      </div>
+    </section>
+  </sc-if>
+
+  <!-- İŞ LİSTESİ -->
+  <section class="pl-kart" style="padding: 8px 20px 12px" aria-label="İşler">
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 6px">
+      <sc-for list="{{ filtreler }}" as="f" hint-placeholder-count="5">
+        <button type="button" class="{{ f.sinif }}" aria-pressed="{{ f.secili }}" onClick="{{ f.sec }}">{{ f.ad }}</button>
+      </sc-for>
+    </div>
+    <sc-if value="{{ listeBos }}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 14px 0; color: #5E5E5E">{{ bosYazi }}</p>
+    </sc-if>
+    <sc-for list="{{ liste }}" as="i" hint-placeholder-count="4">
+      <div class="{{ i.sinif }}">
+        <input type="checkbox" checked="{{ i.yapildi }}" onChange="{{ i.isaretle }}" aria-label="{{ i.etiket }}">
+        <div style="min-width: 0">
+          <div class="pl-baslik">{{ i.baslik }}</div>
+          <div class="pl-meta">
+            <span class="{{ i.rozetSinif }}">{{ i.rozet }}</span>
+            <sc-if value="{{ i.etkVar }}" hint-placeholder-val="{{ true }}"><span>🌲 {{ i.etk }}</span></sc-if>
+            <sc-if value="{{ i.notVar }}" hint-placeholder-val="{{ false }}"><span>· {{ i.notlar }}</span></sc-if>
+          </div>
+        </div>
+        <div class="pl-sag">
+          <select class="fc-input" value="{{ i.sorumlu }}" onChange="{{ i.sorumluDegis }}" aria-label="Sorumlu"><option value="">Sahipsiz</option><sc-for list="{{ yonSecenek }}" as="y" hint-placeholder-count="2"><option value="{{ y.id }}">{{ y.ad }}</option></sc-for></select>
+          <button type="button" class="fc-btn fc-btn-ikincil pl-k" onClick="{{ i.duzenle }}">Düzenle</button>
+          <sc-if value="{{ i.silSor }}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="fc-btn pl-k" onClick="{{ i.silEvet }}">Evet, sil</button>
+          </sc-if>
+          <sc-if value="{{ i.silYok }}" hint-placeholder-val="{{ true }}">
+            <button type="button" class="fc-btn fc-btn-ikincil pl-k" onClick="{{ i.sil }}" aria-label="{{ i.silEtiket }}">Sil</button>
+          </sc-if>
+        </div>
+      </div>
+    </sc-for>
+  </section>
+
+  <!-- ETKİNLİKLERİN HAZIRLIĞI -->
+  <section class="pl-kart" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 4px" aria-label="Etkinliklerin hazırlığı">
+    <h3 style="margin: 0; font-size: 19px">Önümüzdeki etkinliklerin hazırlığı</h3>
+    <span style="font-size: 13px; color: #5E5E5E">Önümüzdeki 45 gün. Hazır listeyi ekleyince işler son tarihleriyle yukarıdaki listeye düşer; aynı iş iki kez eklenmez.</span>
+    <sc-if value="{{ hazirlikBos }}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; color: #5E5E5E">Önümüzdeki 45 günde etkinlik yok.</p></sc-if>
+    <sc-for list="{{ hazirlik }}" as="h" hint-placeholder-count="3">
+      <div class="pl-hazirlik">
+        <div style="min-width: 0"><b>{{ h.ad }}</b><div style="font-size: 13px; color: #5E5E5E">{{ h.tarih }} · {{ h.durum }}</div></div>
+        <div><div class="pl-cubuk" role="progressbar" aria-valuemin="0" aria-valuemax="{{ h.toplam }}" aria-valuenow="{{ h.biten }}" aria-label="{{ h.cubukEtiket }}"><i style="{{ h.cubuk }}"></i></div></div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap">
+          <select class="fc-input pl-k" value="{{ h.sablon }}" onChange="{{ h.sablonSec }}" aria-label="Hazır liste" style="max-width: 220px"><option value="">Hazır liste seç…</option><sc-for list="{{ sablonAdlari }}" as="s" hint-placeholder-count="3"><option value="{{ s }}">{{ s }}</option></sc-for></select>
+          <button type="button" class="fc-btn fc-btn-ikincil pl-k" onClick="{{ h.uygula }}">Ekle</button>
+        </div>
+      </div>
+    </sc-for>
+  </section>
+
+  <!-- ŞABLONLAR -->
+  <section class="pl-kart" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 10px" aria-label="Hazır iş listeleri">
+    <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center">
+      <div><h3 style="margin: 0; font-size: 19px">Hazır iş listeleri (şablonlar)</h3><span style="font-size: 13px; color: #5E5E5E">"Kaç gün önce": 0 = etkinlik günü, eksi = etkinlikten sonra.</span></div>
+      <button type="button" class="fc-btn fc-btn-ikincil pl-k" onClick="{{ sablonAcKapa }}" aria-expanded="{{ sablonAcikYazi }}">{{ sablonDugme }}</button>
+    </div>
+    <sc-if value="{{ sablonAcik }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <sc-if value="{{ sablonBos }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: #5E5E5E">Henüz hazır liste yok. Aşağıdan ekleyebilirsin.</p></sc-if>
+        <sc-for list="{{ sablonGruplari }}" as="g" hint-placeholder-count="2">
+          <div style="border-top: 1px solid #E4E4E2; padding-top: 10px">
+            <b>{{ g.ad }}</b> <span style="font-size: 13px; color: #5E5E5E">· {{ g.sayi }} iş</span>
+            <sc-for list="{{ g.kalemler }}" as="k" hint-placeholder-count="3">
+              <div style="display: flex; gap: 10px; align-items: center; padding: 4px 0; font-size: 14px">
+                <span class="pl-rozet pl-ileri" style="min-width: 86px; text-align: center">{{ k.gunYazi }}</span>
+                <span style="flex: 1; min-width: 0">{{ k.baslik }}</span>
+                <button type="button" class="fc-btn fc-btn-ikincil pl-k" onClick="{{ k.sil }}" aria-label="{{ k.silEtiket }}">×</button>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+        <datalist id="pl-sablonlar"><sc-for list="{{ sablonAdlari }}" as="s" hint-placeholder-count="2"><option value="{{ s }}"></option></sc-for></datalist>
+        <div class="pl-form" style="border-top: 1px solid #E4E4E2; padding-top: 12px">
+          <label>Liste (etkinlik türü)<input class="fc-input" type="text" list="pl-sablonlar" maxlength="60" value="{{ kalem.sablon }}" onChange="{{ kAlan.sablon }}"></label>
+          <label style="grid-column: span 2">İş<input class="fc-input" type="text" maxlength="200" value="{{ kalem.baslik }}" onChange="{{ kAlan.baslik }}"></label>
+          <label>Kaç gün önce<input class="fc-input" type="number" min="-60" max="120" value="{{ kalem.gun }}" onChange="{{ kAlan.gun }}"></label>
+          <button type="button" class="fc-btn" onClick="{{ kalemEkle }}">Listeye ekle</button>
+        </div>
+      </div>
+    </sc-if>
+  </section>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // Canlıda veri js/planlama-yonetim.js'ten (window.FCPLV); önizlemede örnek
+    const bugun = window.FC_ORTAK ? window.FC_ORTAK.bugun() : new Date().toISOString().slice(0, 10);
+    const ileri = (n) => { const d = new Date(`${bugun}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    const V = window.FCPLV || {
+      bugun, ben: 'y1',
+      yoneticiler: [{ user_id: 'y1', ad: 'İlker' }, { user_id: 'y2', ad: 'Pelin' }],
+      etkinlikler: [{ id: 1, tarih: ileri(6), saat: '14:00', ad: 'Sunset Club | Christmas Market', tur: 'bulusma', durum: 'yayinda' }, { id: 2, tarih: ileri(2), saat: '10:00', ad: 'Morning Flow', tur: 'bulusma', durum: 'yayinda' }],
+      isler: [{ id: 1, baslik: 'Bilet fiyatını belirle, siteye gir', etkinlik_id: 1, sorumlu: null, son_tarih: ileri(-1), yapildi: false, notlar: null },
+        { id: 2, baslik: 'Afişi hazırla', etkinlik_id: 1, sorumlu: 'y2', son_tarih: bugun, yapildi: false, notlar: null },
+        { id: 3, baslik: 'WhatsApp grubunu düzenle', etkinlik_id: null, sorumlu: 'y1', son_tarih: ileri(4), yapildi: false, notlar: 'yeni üyeleri ekle' },
+        { id: 4, baslik: 'Matları say', etkinlik_id: 2, sorumlu: 'y1', son_tarih: ileri(-2), yapildi: true, notlar: null }],
+      sablonlar: [{ id: 1, sablon: 'Sunset Club', baslik: 'Müzisyeni kesinleştir', gun: 21, sira: 1 }, { id: 2, sablon: 'Sunset Club', baslik: 'Fotoğrafları paylaş', gun: -2, sira: 2 }],
+    };
+    this.BOS = { id: null, baslik: '', etkinlik_id: '', sorumlu: '', son_tarih: '', notlar: '' };
+    this.state = { ...V, yeniBiten: [], filtre: 'acik', form: null, formHata: '', silSor: null, mesaj: '', secim: {}, sablonAcik: false, kalem: { sablon: '', baslik: '', gun: '0' } };
+  }
+  renderVals() {
+    const st = this.state;
+    const P = window.FCPL;
+    const bugun = st.bugun;
+    const ileri = (n) => { const d = new Date(`${bugun}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    const haftaSonu = ileri(7);
+    const tYaz = (t) => (t ? t.slice(0, 10).split('-').reverse().join('.') : '');
+    const GUNLER = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+    const gunAdi = (t) => GUNLER[new Date(`${t}T12:00:00Z`).getUTCDay()];
+    const etkById = Object.fromEntries(st.etkinlikler.map((e) => [String(e.id), e]));
+    const yonAd = Object.fromEntries(st.yoneticiler.map((y) => [y.user_id, y.ad]));
+    const bilgi = (m) => this.setState({ mesaj: m });
+    const yaz = (is, tamam) => (P ? is().then(tamam, (h) => bilgi(`Kaydedilemedi: ${h.message}`)) : tamam());
+    const guncelle = (satir) => this.setState((s) => ({ isler: s.isler.some((x) => x.id === satir.id) ? s.isler.map((x) => (x.id === satir.id ? { ...x, ...satir } : x)) : [...s.isler, satir] }));
+
+    const acik = st.isler.filter((i) => !i.yapildi);
+    const geciken = (i) => !i.yapildi && i.son_tarih && i.son_tarih < bugun;
+    const bugunku = (i) => !i.yapildi && i.son_tarih === bugun;
+    const buHafta = (i) => !i.yapildi && i.son_tarih && i.son_tarih <= haftaSonu;
+    const FILTRE = [
+      // Az önce işaretlenen iş sayfa yenilenene dek listede üstü çizili kalır (geri almak kolay olsun)
+      ['acik', 'Açık işler', (i) => !i.yapildi || st.yeniBiten.includes(i.id)], ['benim', 'Benim', (i) => (!i.yapildi || st.yeniBiten.includes(i.id)) && (i.sorumlu === st.ben || !i.sorumlu)],
+      ['geciken', 'Geciken', geciken], ['bugun', 'Bugün', bugunku], ['hafta', 'Bu hafta', buHafta], ['bitti', 'Tamamlanan', (i) => i.yapildi],
+    ];
+    const f = FILTRE.find((x) => x[0] === st.filtre) || FILTRE[0];
+    const sirala = (a, b) => (a.son_tarih || '9999').localeCompare(b.son_tarih || '9999') || a.id - b.id;
+    const liste = st.isler.filter(f[2]).sort(st.filtre === 'bitti' ? (a, b) => String(b.yapildi_at || b.son_tarih || '').localeCompare(String(a.yapildi_at || a.son_tarih || '')) : sirala);
+
+    const rozet = (i) => {
+      if (i.yapildi) return ['Yapıldı', 'pl-rozet pl-tamam'];
+      if (!i.son_tarih) return ['Tarihsiz', 'pl-rozet pl-ileri'];
+      if (i.son_tarih < bugun) return [`Gecikti · ${tYaz(i.son_tarih)}`, 'pl-rozet pl-gec'];
+      if (i.son_tarih === bugun) return ['Bugün', 'pl-rozet pl-bugun'];
+      return [`${tYaz(i.son_tarih)} ${gunAdi(i.son_tarih)}`, 'pl-rozet pl-ileri'];
+    };
+    const etkYaz = (e) => (e ? `${e.ad} · ${tYaz(e.tarih)}` : '');
+
+    // Şablon önerisi: etkinliğin adına / türüne göre, yalnız var olan listelerden
+    const sablonAdlari = [...new Set(st.sablonlar.map((s) => s.sablon))];
+    const oner = (e) => {
+      const bul = (re) => sablonAdlari.find((s) => re.test(s)) || '';
+      if (/sunset/i.test(e.ad)) return bul(/sunset/i);
+      if (/breakfast|common table/i.test(e.ad)) return bul(/breakfast|common/i);
+      if (/seri/i.test(e.ad)) return bul(/seri/i);
+      if (/katkı/i.test(e.ad)) return bul(/katkı/i);
+      if (/market/i.test(e.ad)) return bul(/market|özel gün|iş birliği/i);
+      if (e.tur === 'atolye') return bul(/atölye/i);
+      if (['yoga', 'hareket'].includes(e.tur) || /yoga|flow|chi|tai/i.test(e.ad)) return bul(/ders/i);
+      return '';
+    };
+    const DURUM = { yayinda: 'Yayında', iptal: 'İptal', ertelendi: 'Ertelendi', taslak: 'Taslak' };
+    const yakin = st.etkinlikler.filter((e) => e.tarih >= bugun && e.tarih <= ileri(45) && e.durum !== 'iptal');
+    const fAlanYap = (k) => (e) => this.setState((s) => ({ form: { ...s.form, [k]: e.target.value }, formHata: '' }));
+    const kAlanYap = (k) => (e) => this.setState((s) => ({ kalem: { ...s.kalem, [k]: e.target.value } }));
+    const gunYazi = (g) => (g === 0 ? 'Etkinlik günü' : g > 0 ? `${g} gün önce` : `${-g} gün sonra`);
+
+    return {
+      mesaj: st.mesaj, mesajVar: !!st.mesaj,
+      ozet: [['geciken', 'Geciken', st.isler.filter(geciken).length], ['bugun', 'Bugün', st.isler.filter(bugunku).length],
+        ['hafta', 'Bu hafta', st.isler.filter(buHafta).length], ['acik', 'Açık iş', acik.length]].map(([id, ad, sayi]) => ({
+        ad, sayi: String(sayi), secili: String(st.filtre === id), sec: () => this.setState({ filtre: id, silSor: null }) })),
+      filtreler: FILTRE.map(([id, ad]) => ({ ad, secili: String(st.filtre === id), sinif: st.filtre === id ? 'fc-sekme fc-sekme-aktif' : 'fc-sekme', sec: () => this.setState({ filtre: id, silSor: null }) })),
+      listeBos: liste.length === 0,
+      bosYazi: st.filtre === 'bitti' ? 'Henüz tamamlanan iş yok.' : st.filtre === 'geciken' ? 'Geciken iş yok 🌿' : 'Burada iş yok. "+ Yeni iş" ile ekleyebilir ya da aşağıdan bir etkinliğe hazır liste ekleyebilirsin.',
+      liste: liste.map((i) => {
+        const [r, rs] = rozet(i);
+        const e = i.etkinlik_id ? etkById[String(i.etkinlik_id)] : null;
+        return {
+          baslik: i.baslik, yapildi: !!i.yapildi, sinif: i.yapildi ? 'pl-satir pl-bitti' : 'pl-satir', etiket: `${i.baslik}: yapıldı`,
+          rozet: r, rozetSinif: rs, etk: etkYaz(e) || (i.etkinlik_id ? 'Geçmiş etkinlik' : ''), etkVar: !!i.etkinlik_id,
+          notlar: i.notlar || '', notVar: !!i.notlar, sorumlu: i.sorumlu || '',
+          isaretle: (ev) => {
+            const v = ev.target.checked;
+            guncelle({ id: i.id, yapildi: v });
+            if (v) this.setState((s) => ({ yeniBiten: [...s.yeniBiten, i.id] }));
+            yaz(() => P.yapildi(i.id, v).catch((h) => { guncelle({ id: i.id, yapildi: !v }); throw h; }), () => {});
+          },
+          sorumluDegis: (ev) => { const v = ev.target.value; guncelle({ id: i.id, sorumlu: v || null }); yaz(() => P.sorumlu(i.id, v), () => {}); },
+          duzenle: () => this.setState({ form: { id: i.id, baslik: i.baslik, etkinlik_id: i.etkinlik_id ? String(i.etkinlik_id) : '', sorumlu: i.sorumlu || '', son_tarih: i.son_tarih || '', notlar: i.notlar || '' }, formHata: '' }),
+          silSor: st.silSor === i.id, silYok: st.silSor !== i.id, silEtiket: `${i.baslik}: sil`,
+          sil: () => this.setState({ silSor: i.id }),
+          silEvet: () => yaz(() => P.sil(i.id), () => this.setState((s) => ({ isler: s.isler.filter((x) => x.id !== i.id), silSor: null, mesaj: 'İş silindi.' }))),
+        };
+      }),
+
+      yeniIs: () => this.setState({ form: { ...this.BOS }, formHata: '' }),
+      formAcik: !!st.form, form: st.form || this.BOS, formBaslik: st.form && st.form.id ? 'İşi düzenle' : 'Yeni iş',
+      formHata: st.formHata, formHataVar: !!st.formHata,
+      fAlan: { baslik: fAlanYap('baslik'), etkinlik_id: fAlanYap('etkinlik_id'), sorumlu: fAlanYap('sorumlu'), son_tarih: fAlanYap('son_tarih'), notlar: fAlanYap('notlar') },
+      formKapat: () => this.setState({ form: null, formHata: '' }),
+      formKaydet: () => {
+        const fm = st.form;
+        if (!fm.baslik.trim()) return this.setState({ formHata: 'İşi yaz.' });
+        const yerel = { baslik: fm.baslik.trim(), etkinlik_id: fm.etkinlik_id ? Number(fm.etkinlik_id) : null, sorumlu: fm.sorumlu || null, son_tarih: fm.son_tarih || null, notlar: fm.notlar.trim() || null };
+        const tamam = (satir) => { guncelle({ yapildi: false, ...yerel, ...satir }); this.setState({ form: null, mesaj: fm.id ? 'İş güncellendi ✓' : 'İş eklendi ✓' }); };
+        if (!P) return tamam({ id: fm.id || Date.now() });
+        P.kaydet(fm).then(tamam, (h) => this.setState({ formHata: `Kaydedilemedi: ${h.message}` }));
+      },
+      etkSecenek: st.etkinlikler.filter((e) => e.tarih >= ileri(-7)).map((e) => ({ id: String(e.id), ad: `${tYaz(e.tarih)} · ${e.ad}` })),
+      yonSecenek: st.yoneticiler.map((y) => ({ id: y.user_id, ad: y.ad })),
+
+      hazirlikBos: yakin.length === 0,
+      sablonAdlari,
+      hazirlik: yakin.map((e) => {
+        const isler = st.isler.filter((i) => String(i.etkinlik_id) === String(e.id));
+        const biten = isler.filter((i) => i.yapildi).length;
+        const sablon = st.secim[e.id] != null ? st.secim[e.id] : oner(e);
+        return {
+          ad: e.ad, tarih: `${tYaz(e.tarih)} ${gunAdi(e.tarih)}${e.saat ? ` · ${e.saat}` : ''}`,
+          durum: isler.length ? `Hazırlık ${biten}/${isler.length}` : 'Henüz iş yok',
+          toplam: String(isler.length), biten: String(biten), cubukEtiket: `${e.ad}: ${biten}/${isler.length} iş tamam`,
+          cubuk: `width:${isler.length ? Math.round((biten / isler.length) * 100) : 0}%`,
+          sablon, sablonSec: (ev) => { const v = ev.target.value; this.setState((s) => ({ secim: { ...s.secim, [e.id]: v } })); },
+          uygula: () => {
+            if (!sablon) return bilgi('Önce bir hazır liste seç.');
+            if (!P) return bilgi(`Önizleme: "${sablon}" listesi eklendi.`);
+            P.sablonUygula(e.id, sablon).then(({ eklenen, isler: yeni }) => {
+              this.setState((s) => ({ isler: [...s.isler.filter((x) => String(x.etkinlik_id) !== String(e.id)), ...yeni],
+                mesaj: eklenen ? `${e.ad}: ${eklenen} iş eklendi ✓` : `${e.ad}: bu listedeki işler zaten var.` }));
+            }, (h) => bilgi(`Eklenemedi: ${h.message}`));
+          },
+        };
+      }),
+
+      sablonAcik: st.sablonAcik, sablonAcikYazi: String(st.sablonAcik), sablonDugme: st.sablonAcik ? 'Kapat' : 'Listeleri gör / düzenle',
+      sablonAcKapa: () => this.setState((s) => ({ sablonAcik: !s.sablonAcik })),
+      sablonBos: st.sablonlar.length === 0,
+      sablonGruplari: sablonAdlari.map((ad) => {
+        const k = st.sablonlar.filter((s) => s.sablon === ad).sort((a, b) => b.gun - a.gun || a.sira - b.sira || a.id - b.id);
+        return { ad, sayi: String(k.length), kalemler: k.map((x) => ({ baslik: x.baslik, gunYazi: gunYazi(x.gun), silEtiket: `${x.baslik}: listeden çıkar`,
+          sil: () => yaz(() => P.kalemSil(x.id), () => this.setState((s) => ({ sablonlar: s.sablonlar.filter((y) => y.id !== x.id) }))) })) };
+      }),
+      kalem: st.kalem, kAlan: { sablon: kAlanYap('sablon'), baslik: kAlanYap('baslik'), gun: kAlanYap('gun') },
+      kalemEkle: () => {
+        const k = st.kalem;
+        const g = Number(k.gun);
+        if (!k.sablon.trim() || !k.baslik.trim()) return bilgi('Liste adını ve işi yaz.');
+        if (!Number.isInteger(g) || g < -60 || g > 120) return bilgi('"Kaç gün önce" -60 ile 120 arasında tam sayı olmalı.');
+        const tamam = (satir) => this.setState((s) => ({ sablonlar: [...s.sablonlar, { sablon: k.sablon.trim(), baslik: k.baslik.trim(), gun: g, sira: 0, ...satir }], kalem: { sablon: k.sablon, baslik: '', gun: k.gun }, mesaj: 'Listeye eklendi ✓' }));
+        if (!P) return tamam({ id: Date.now() });
+        P.kalemEkle({ ...k, gun: g }).then(tamam, (h) => bilgi(`Eklenemedi: ${h.message}`));
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>
