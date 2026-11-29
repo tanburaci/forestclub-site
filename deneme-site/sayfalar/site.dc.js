@@ -823,6 +823,8 @@ class Component extends DCLogic {
           },
         };
       })(),
+      // Kart ve kutudaki tanıtım metni: kullanıcının vereceği metin buraya yazılacak (para/fiyat YAZILMAZ)
+      dahilMetin: '[Metniniz buraya gelecek]',
       dahiller: [
         { ikon: '🍳', ad: 'Breakfast Club' },
         { ikon: '🌅', ad: 'Sunset Club' },

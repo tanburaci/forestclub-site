@@ -27,9 +27,10 @@ const POP = '[role="dialog"][aria-labelledby="fs-dahil-pop-baslik"]';
       const kutu = s.page.locator('section.fs-dahil');
       dogru(await kutu.count() === 1 && await kutu.locator('li').count() === 6, `${ad}: sayfa içi kutu 6 maddeyle var`);
       dogru(await kutu.getByRole('link', { name: 'Üye ol' }).getAttribute('href') === '#basvuru', `${ad}: kutudaki Üye ol başvuruya gider`);
-      dogru(/30 gün · 3\.000 TL/.test(await kutu.innerText()), `${ad}: kutuda fiyat`);
+      dogru(!/TL|₺|\d\.\d{3}/.test(await kutu.innerText()), `${ad}: kutuda para/fiyat yazmıyor`);
       await s.page.locator(POP).waitFor({ timeout: 10000 });
       dogru(await s.page.locator(`${POP} li`).count() === 6, `${ad}: pop-up açıldı, 6 madde`);
+      dogru(!/TL|₺|\d\.\d{3}/.test(await s.page.locator(POP).innerText()), `${ad}: kartta para/fiyat yazmıyor`);
       dogru(await s.page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0; }, POP), `${ad}: pop-up ekrana sığıyor`);
       if (ekran) { await s.page.screenshot({ path: `${ekran}/pop_${ad}.png` }); }
       dogru(await s.page.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1), `${ad}: yana taşma yok`);
