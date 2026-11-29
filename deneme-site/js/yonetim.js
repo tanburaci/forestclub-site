@@ -652,13 +652,13 @@
     // Kapıda karekod: kod sunucuda uyeler.kod ile eşleşir (giris_kaydet). Dönüş: {ad, uye_id, zaten}
     // Üyelere duyuru maili: hedef aktif | pasif | hepsi
     window.FCUyeDuyurusu = {
-      onizle: async (konu, metin, etkinlik) => {
-        const { data, error } = await sb.rpc('uye_duyurusu_onizle', { p_konu: konu, p_metin: metin, p_etkinlik: etkinlik || null });
+      onizle: async (konu, metin, etkinlik, afisler) => {
+        const { data, error } = await sb.rpc('uye_duyurusu_onizle', { p_konu: konu, p_metin: metin, p_etkinlik: etkinlik || null, p_afisler: !!afisler });
         if (error) throw new Error(error.message);
         return data;
       },
-      deneme: async (konu, metin, etkinlik) => {
-        const { data, error } = await sb.rpc('uye_duyurusu_deneme', { p_konu: konu, p_metin: metin, p_etkinlik: etkinlik || null });
+      deneme: async (konu, metin, etkinlik, afisler) => {
+        const { data, error } = await sb.rpc('uye_duyurusu_deneme', { p_konu: konu, p_metin: metin, p_etkinlik: etkinlik || null, p_afisler: !!afisler });
         if (error) throw new Error(error.message);
         return data;
       },
@@ -667,8 +667,8 @@
         if (error) throw new Error(error.message);
         return data;
       },
-      gonder: async (hedef, konu, metin, etkinlik) => {
-        const { data, error } = await sb.rpc('uye_duyurusu_gonder', { p_hedef: hedef, p_konu: konu, p_metin: metin, p_etkinlik: etkinlik || null });
+      gonder: async (hedef, konu, metin, etkinlik, afisler) => {
+        const { data, error } = await sb.rpc('uye_duyurusu_gonder', { p_hedef: hedef, p_konu: konu, p_metin: metin, p_etkinlik: etkinlik || null, p_afisler: !!afisler });
         if (error) throw new Error(error.message);
         return data;
       },

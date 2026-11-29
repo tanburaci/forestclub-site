@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(14);
+select plan(16);
 
 insert into auth.users (id, email) values ('00000000-0000-4000-8000-0000000000f9', 'dy-yon@test.invalid'), ('00000000-0000-4000-8000-0000000000fa', 'dy-uye@test.invalid');
 insert into yoneticiler (user_id, ad) values ('00000000-0000-4000-8000-0000000000f9', 'DY Yönetici');
@@ -48,6 +48,17 @@ select is(uye_duyurusu_onizle('Konu A', 'Metin burada.', null, 'Ayşe') ->> 'met
 select is(uye_duyurusu_deneme('Konu A', 'Bir deneme metni.'), 'dy-yon@test.invalid', 'deneme maili yöneticinin kendi adresine');
 reset role;
 select ok((select count(*) = 1 from eposta_kuyrugu where sablon = 'uye_duyuru' and veri ->> 'konu' = '[DENEME] Konu A'), 'kuyrukta tek deneme maili, başka alıcı yok');
+
+
+-- Aylık program afişleri istenirse veriye sırayla eklenir; istenmezse boş
+update ayarlar set deger = jsonb_build_object('tur', 'resim', 'resimler', jsonb_build_array('/_blob/a.jpg', '/_blob/b.jpg')) where anahtar = 'aylik_duyuru';
+insert into ayarlar (anahtar, deger) select 'aylik_duyuru', jsonb_build_object('tur', 'resim', 'resimler', jsonb_build_array('/_blob/a.jpg', '/_blob/b.jpg'))
+  where not exists (select 1 from ayarlar where anahtar = 'aylik_duyuru');
+set local role authenticated;
+select uye_duyurusu_deneme('Konu B', 'Afişli deneme metni.', null, true);
+reset role;
+select is((select veri -> 'resimler' from eposta_kuyrugu where veri ->> 'konu' = '[DENEME] Konu B'), '["/_blob/a.jpg", "/_blob/b.jpg"]'::jsonb, 'afişler sırayla maile eklendi');
+select is((select veri -> 'resimler' from eposta_kuyrugu where veri ->> 'konu' = '[DENEME] Konu A'), '[]'::jsonb, 'afiş istenmezse boş');
 
 select * from finish();
 rollback;

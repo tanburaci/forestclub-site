@@ -41,6 +41,7 @@ const dogru = (k, ad) => { console.log(`${k ? 'GEÇTİ' : 'KALDI'}  ${ad}`); if 
       await k.getByRole('button', { name: 'Bana deneme gönder' }).click();
       await k.getByText(/Deneme maili yalnız yonetici@posta.test adresine gönderildi/).waitFor({ timeout: 5000 });
       dogru(!v.rpcler.some((x) => x[0] === 'gonder') && v.rpcler.some((x) => x[0] === 'deneme'), `${ad}: deneme yalnız yöneticiye, üyelere gitmedi`);
+      dogru(v.rpcler.some((x) => x[0] === 'deneme' && x[1].p_afisler === true), `${ad}: deneme afişlerle (kutucuk varsayılan açık)`);
       await k.getByRole('button', { name: 'Gönder…' }).click();
       await k.getByText('Süresi dolmuş üyeler: 42 kişiye gidecek. Emin misin?').waitFor({ timeout: 5000 });
       dogru(!v.rpcler.some((x) => x[0] === 'gonder'), `${ad}: sayım gösterildi, henüz gönderilmedi`);

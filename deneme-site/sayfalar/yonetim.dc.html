@@ -2121,12 +2121,18 @@ label:has(> input[type="checkbox"]){min-height:44px;cursor:pointer}
                 <span style="font-weight: 400; color: #5E5E5E; font-size: 13px">{{ udEtkinlikNot }}</span>
               </label>
               <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Metin
+                <span style="font-weight: 400; color: #5E5E5E; font-size: 13px">Tamamı BÜYÜK HARF satır başlık olur · emojiyle başlayan satırlar madde olur · **yazı** kalın görünür.</span>
                 <textarea class="fc-input" rows="8" maxlength="5000" value="{{ udMetin }}" onChange="{{ udMetinYaz }}" style="resize: vertical"></textarea>
+              </label>
+              <label style="display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; cursor: pointer">
+                <input type="checkbox" class="fc-ud-afis" checked="{{ udAfis }}" onChange="{{ udAfisSec }}" style="width: 20px; height: 20px">
+                Aylık program afişlerini mailin altına ekle ({{ udAfisNot }})
               </label>
               <sc-if value="{{ udOnizVar }}" hint-placeholder-val="{{ false }}">
                 <div class="fc-ud-oniz" aria-label="Mail önizlemesi" style="border: 2px dashed #111111; border-radius: 10px; background: #FAFAF7; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
                   <span style="font-size: 12px; font-weight: 700; color: #5E5E5E; letter-spacing: .04em">ÜYELERİN GÖRECEĞİ MAİL (ad örnek)</span>
                   <span style="font-size: 14px"><b>Konu:</b> {{ udOnizKonu }}</span>
+                  <span style="font-size: 13px; color: #5E5E5E">{{ udOnizAfis }}</span>
                   <div style="white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.55; background: #FFFFFF; border-radius: 8px; padding: 12px 14px; border: 1px solid #DDDDDD">{{ udOnizMetin }}</div>
                 </div>
               </sc-if>
@@ -2935,6 +2941,8 @@ class Component extends DCLogic {
       return true;
     };
     const etkNo = s.udEtkinlik ? Number(s.udEtkinlik) : null;
+    // Aylık rozetin afişleri (Site › Aylık rozet): varsayılan açık
+    const afis = s.udAfis !== false;
     // Kayıtlı etkinlikler: yaklaşanlar önce (yakından uzağa), sonra geçmişler (yeniden eskiye)
     const tYaz = (t) => t.split('-').reverse().join('.');
     const etk = (s.etkinlikler || []).filter((e) => e.id);
@@ -2945,18 +2953,22 @@ class Component extends DCLogic {
       udEtkinlikler: [...yak.map((e) => ({ id: String(e.id), ad: `${tYaz(e.tarih)} · ${e.ad}` })), ...gec.map((e) => ({ id: String(e.id), ad: `${tYaz(e.tarih)} · ${e.ad} (geçti)` }))],
       udEtkinlik: s.udEtkinlik || '',
       udEtkinlikSec: (e) => this.setState({ udEtkinlik: e.target.value, udOnay: null, udMesaj: '', udOniz: null }),
+      udAfis: afis, udAfisSec: (e) => this.setState({ udAfis: e.target.checked, udOnay: null, udMesaj: '', udOniz: null }),
+      udAfisNot: (() => { const a = s.aylik || {}; const n = a.tur === 'resim' ? (Array.isArray(a.resimler) && a.resimler.length ? a.resimler.length : (a.resim ? 1 : 0)) : 0;
+        return n ? `${a.ay || 'Bu ay'} · ${n} afiş` : 'aylık rozette afiş yok'; })(),
+      udOnizAfis: !s.udOniz ? '' : !afis ? 'Afiş eklenmeyecek.' : s.udOniz.afis ? `Altına ${s.udOniz.afis} afiş eklenecek (sırayla).` : 'Aylık rozette afiş yok: mail afişsiz gider.',
       udOnizVar: !!s.udOniz, udOnizKonu: s.udOniz ? s.udOniz.konu : '', udOnizMetin: s.udOniz ? s.udOniz.metin : '',
       udOnizle: () => {
         if (!kontrol()) return;
         if (!window.FCUyeDuyurusu) return this.setState({ udMesaj: '', udOniz: { konu: s.udKonu.trim(), metin: `Merhaba Ayşe,\n\n${s.udMetin.trim()}\n\nForest Club Urla` } });
         this.setState({ udMesaj: 'Önizleme hazırlanıyor…' });
-        window.FCUyeDuyurusu.onizle(s.udKonu.trim(), s.udMetin.trim(), etkNo).then((r) => this.setState({ udMesaj: '', udOniz: r }), (h) => this.setState({ udMesaj: h.message }));
+        window.FCUyeDuyurusu.onizle(s.udKonu.trim(), s.udMetin.trim(), etkNo, afis).then((r) => this.setState({ udMesaj: '', udOniz: r }), (h) => this.setState({ udMesaj: h.message }));
       },
       udDeneme: () => {
         if (!kontrol()) return;
         if (!window.FCUyeDuyurusu) return this.setState({ udMesaj: 'Önizleme: deneme maili sana gönderildi ✓' });
         this.setState({ udMesaj: 'Deneme gönderiliyor…' });
-        window.FCUyeDuyurusu.deneme(s.udKonu.trim(), s.udMetin.trim(), etkNo)
+        window.FCUyeDuyurusu.deneme(s.udKonu.trim(), s.udMetin.trim(), etkNo, afis)
           .then((ep) => this.setState({ udMesaj: `Deneme maili yalnız ${ep} adresine gönderildi ✓ Birkaç dakika içinde gelir; üyelere bir şey gitmedi.` }), (h) => this.setState({ udMesaj: h.message }));
       },
       udEtkinlikNot: !secili ? 'Seçersen mailin sonuna etkinliğin bilgileri sistemden eklenir.'
@@ -2980,7 +2992,7 @@ class Component extends DCLogic {
       udGonder: () => {
         if (!window.FCUyeDuyurusu) return this.setState({ udOnay: null, udMesaj: 'Önizleme: gönderildi ✓', udKonu: '', udMetin: '' });
         this.setState({ udMesaj: 'Gönderiliyor…' });
-        window.FCUyeDuyurusu.gonder(hedef, s.udKonu.trim(), s.udMetin.trim(), s.udEtkinlik ? Number(s.udEtkinlik) : null)
+        window.FCUyeDuyurusu.gonder(hedef, s.udKonu.trim(), s.udMetin.trim(), s.udEtkinlik ? Number(s.udEtkinlik) : null, afis)
           .then((r) => this.setState({ udOnay: null, udOniz: null, udKonu: '', udMetin: '', udEtkinlik: '', udMesaj: `${r.alici} kişiye kuyruğa eklendi ✓ Mailler birkaç dakika içinde gider.` }),
             (h) => this.setState({ udOnay: null, udMesaj: h.message }));
       },

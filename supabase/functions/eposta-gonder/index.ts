@@ -56,7 +56,8 @@ Deno.serve(async (istek) => {
     if (!s.acik) { await sonuc(s.id, 'atlandi', 'Şablon kapalı.'); sayi.atlandi++; continue; }
     const ek: Record<string, unknown> = { odemeLinki: `${site}/dekont` };
     if (s.metin.includes('{sifreLinki}')) ek.sifreLinki = await sifreLinki(sb, s.alici, site);
-    const ileti = iletiYap(s.konu, s.metin, { ...ek, ...s.veri });
+    // Üyelere duyuru kulüp görünümlü gider (logo, kart, afişler); diğer mailler sade
+    const ileti = iletiYap(s.konu, s.metin, { ...ek, ...s.veri }, s.sablon === 'uye_duyuru' ? { site } : undefined);
     const alici = testAlici || s.alici;
     try {
       const yanit = await fetch('https://api.resend.com/emails', {
