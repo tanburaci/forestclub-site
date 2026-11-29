@@ -671,9 +671,35 @@ class Component extends DCLogic {
       aylikOnStil: `background:${window.FC_AYLIK ? window.FC_AYLIK.renkKodu(a.renk) : '#F6C945'}`,
       aylikAlan: Object.fromEntries(['ay', 'ust', 'ana', 'alt', 'tur', 'formId'].map((k) => [k, (e) => degis(k, e.target.value)])),
       aylikGosterDegis: () => degis('goster', a.goster === false),
-      aylikFormda: a.tur === 'form', aylikResimli: a.tur === 'resim' || a.tur === 'cagri',
+      aylikFormda: a.tur === 'form', aylikResimli: a.tur === 'cagri', aylikListeli: a.tur === 'resim',
+      ...(() => {
+        // Resim listesi (resimler); eski kayıtlarda tek "resim" listenin ilk elemanı sayılır
+        const liste = Array.isArray(a.resimler) && a.resimler.length ? a.resimler : (a.resim ? [a.resim] : []);
+        const yaz = (l) => this.setState((s) => ({ aylik: { ...s.aylik, resimler: l, resim: l[0] || '' }, aylikMesaj: '' }));
+        const tasi = (i, j) => { const l = [...liste]; [l[i], l[j]] = [l[j], l[i]]; yaz(l); };
+        return {
+          aylikListe: liste.map((url, i) => ({ url, no: i + 1, alt: `${i + 1}. resim`, ilk: i === 0 ? 'true' : 'false', son: i === liste.length - 1 ? 'true' : 'false',
+            geriAd: `${i + 1}. resmi öne al`, ileriAd: `${i + 1}. resmi geriye al`, silAd: `${i + 1}. resmi kaldır`,
+            geri: () => { if (i > 0) tasi(i, i - 1); }, ileri: () => { if (i < liste.length - 1) tasi(i, i + 1); }, sil: () => yaz(liste.filter((_, k) => k !== i)) })),
+          aylikResimlerSec: (e) => {
+            // Dosya adına göre sıralanır (telefonda seçim sırası güvenilir değil); sonra oklarla düzeltilir
+            const dosyalar = [...(e.target.files || [])].sort((x, y) => x.name.localeCompare(y.name, 'tr', { numeric: true }));
+            e.target.value = '';
+            if (!dosyalar.length) return;
+            if (liste.length + dosyalar.length > 10) return this.setState({ aylikMesaj: 'En çok 10 resim eklenebilir.' });
+            if (!window.FCAfisYukle) return yaz([...liste, ...dosyalar.map((d) => URL.createObjectURL(d))]);
+            this.setState({ aylikYukleniyor: true });
+            dosyalar.reduce((p, d) => p.then((acc) => window.FCAfisYukle(d).then((u) => [...acc, u])), Promise.resolve([]))
+              .then((yeni) => this.setState((s) => {
+                const eski = Array.isArray(s.aylik.resimler) && s.aylik.resimler.length ? s.aylik.resimler : (s.aylik.resim ? [s.aylik.resim] : []);
+                const l = [...eski, ...yeni];
+                return { aylik: { ...s.aylik, resimler: l, resim: l[0] || '' }, aylikYukleniyor: false, aylikMesaj: `${yeni.length} resim yüklendi; Kaydet'e bas.` };
+              }), (h) => this.setState({ aylikYukleniyor: false, aylikMesaj: h.message }));
+          },
+        };
+      })(),
       aylikFormlar: formlar.filter((f) => !f.ozel).map((f) => ({ id: String(f.id), ad: `${f.baslik}${f.acik ? '' : ' (kapalı)'}` })),
-      aylikResimYazi: this.state.aylikYukleniyor ? 'Yükleniyor…' : a.resim ? 'Resmi değiştir' : 'Resim yükle',
+      aylikResimYazi: this.state.aylikYukleniyor ? 'Yükleniyor…' : a.tur === 'resim' ? 'Resim ekle' : a.resim ? 'Resmi değiştir' : 'Resim yükle',
       aylikResimNot: a.tur === 'cagri' ? 'Açık Çağrı penceresinde hazır afiş yerine bu resim çıkar (isteğe bağlı).' : 'Rozete tıklayınca tam ekran açılır.',
       aylikResimSec: (e) => {
         const dosya = e.target.files && e.target.files[0];
@@ -688,8 +714,9 @@ class Component extends DCLogic {
       aylikOnUst: ay(a.ust), aylikOnAna: ay(a.ana), aylikOnAlt: ay(a.alt), aylikMesaj: this.state.aylikMesaj,
       aylikKaydet: () => {
         if (a.tur === 'form' && !a.formId) return this.setState({ aylikMesaj: 'Bir form seç.' });
-        if (a.tur === 'resim' && !a.resim) return this.setState({ aylikMesaj: 'Bir resim yükle.' });
-        const deger = { goster: a.goster !== false, ay: a.ay, ust: String(a.ust || '').trim(), ana: String(a.ana || '').trim(), alt: String(a.alt || '').trim(), tur: a.tur, formId: a.formId || '', resim: a.resim || '', renk: a.renk || 'sari' };
+        if (a.tur === 'resim' && !a.resim && !(Array.isArray(a.resimler) && a.resimler.length)) return this.setState({ aylikMesaj: 'En az bir resim yükle.' });
+        const resimler = a.tur === 'resim' ? (Array.isArray(a.resimler) && a.resimler.length ? a.resimler : (a.resim ? [a.resim] : [])) : [];
+        const deger = { goster: a.goster !== false, ay: a.ay, ust: String(a.ust || '').trim(), ana: String(a.ana || '').trim(), alt: String(a.alt || '').trim(), tur: a.tur, formId: a.formId || '', resim: a.tur === 'resim' ? (resimler[0] || '') : (a.resim || ''), resimler, renk: a.renk || 'sari' };
         if (!window.FCAyarKaydet) return this.setState({ aylikMesaj: 'Önizleme: kaydedildi.' });
         window.FCAyarKaydet('aylik_duyuru', deger).then(() => this.setState({ aylikMesaj: 'Kaydedildi ✓ Sitede bir sonraki açılışta görünür.' }),
           (h) => this.setState({ aylikMesaj: h.message }));

@@ -8,8 +8,9 @@ class Component extends DCLogic {
     document.addEventListener('keydown', (e) => {
       // Etkinlik kartı klavyeyle de açılır (Tab ile gelinip Enter)
       if (e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('fs-kart-ac')) { e.preventDefault(); e.target.click(); return; }
+      if (this.state.afisTam && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return this.afisGit(e.key === 'ArrowRight' ? 1 : -1);
       if (e.key !== 'Escape') return;
-      if (this.state.afisTam) return this.setState({ afisTam: '' });
+      if (this.state.afisTam) return this.setState({ afisTam: '', afisListe: null });
       const dk = document.querySelector('.fs-dahil-kart-kapat');  // üyelik kartı: Esc kapatır
       if (dk) return dk.click();
       // Açık pencere (sepet, etkinlik kartı, formlar): Escape en üstteki pencerenin kapat düğmesine basar
@@ -32,6 +33,13 @@ class Component extends DCLogic {
         if (asagi !== this.state.asagi || uyelikTv !== !!this.state.uyelikTv || urunEkranda !== !!this.state.urunEkranda) this.setState({ asagi, uyelikTv, urunEkranda });
       });
     };
+  }
+  // Çoklu afişte bir ileri / geri (uçlarda durur)
+  afisGit(yon) {
+    const l = this.state.afisListe;
+    if (!l || l.length < 2) return;
+    const i = Math.min(l.length - 1, Math.max(0, (this.state.afisSira || 0) + yon));
+    this.setState({ afisSira: i, afisTam: l[i] });
   }
   componentDidMount() {
     if (/^\/uyelik\/?$/.test(location.pathname)) document.title = 'Üyelik · Forest Club Urla';
@@ -767,11 +775,32 @@ class Component extends DCLogic {
       cagriOzelAfis: AYLIK.tur === 'cagri' && !!AYLIK.resim, cagriHazirAfis: !(AYLIK.tur === 'cagri' && AYLIK.resim),
       aylikTikla: () => {
         if (AYLIK.tur === 'form' && AYLIK.formId) { location.href = `/form/?id=${encodeURIComponent(AYLIK.formId)}`; return; }
-        if (AYLIK.tur === 'resim' && AYLIK.resim) { this.setState({ afisTam: AYLIK.resim, afisTamAlt: `${ayDoldur(AYLIK.ana)} ${ayDoldur(AYLIK.ust)}`.trim() }); return; }
+        // Resim: tek resim ya da sıralı liste (resimler; ör. haftalık program 1-2-3-4-5)
+        const liste = (Array.isArray(AYLIK.resimler) && AYLIK.resimler.filter(Boolean).length ? AYLIK.resimler.filter(Boolean) : [AYLIK.resim]).filter(Boolean);
+        if (AYLIK.tur === 'resim' && liste.length) { this.setState({ afisTam: liste[0], afisListe: liste, afisSira: 0, afisTamAlt: `${ayDoldur(AYLIK.ust)} ${ayDoldur(AYLIK.ana)}`.trim() }); return; }
         if (AYLIK.tur === 'cagri') this.setState({ cagriAcik: true, cagriAdim: 'afis' });
       },
       afisTamVar: !!this.state.afisTam, afisTam: this.state.afisTam || '', afisTamAlt: this.state.afisTamAlt || 'Afiş',
-      afisKapat: () => this.setState({ afisTam: '' }),
+      afisKapat: () => this.setState({ afisTam: '', afisListe: null }),
+      ...(() => {
+        const l = this.state.afisListe, i = this.state.afisSira || 0;
+        const coklu = !!l && l.length > 1;
+        const dur = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+        return {
+          afisCoklu: coklu, afisIlk: coklu && i === 0 ? 'true' : 'false', afisSon: coklu && i === l.length - 1 ? 'true' : 'false',
+          afisSayac: coklu ? `${i + 1} / ${l.length}` : '',
+          afisGeri: (e) => { dur(e); this.afisGit(-1); }, afisIleri: (e) => { dur(e); this.afisGit(1); },
+          // Telefonda sağa/sola kaydırma; kaydırma sonrası gelen tıklama pencereyi kapatmasın
+          afisDokun: (e) => { const t = e.touches && e.touches[0]; this.afisX = t ? t.clientX : null; this.afisY = t ? t.clientY : null; },
+          afisBirak: (e) => {
+            const t = e.changedTouches && e.changedTouches[0];
+            if (!coklu || !t || this.afisX == null) return;
+            const dx = t.clientX - this.afisX, dy = t.clientY - this.afisY;
+            this.afisX = null;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { if (e.cancelable) e.preventDefault(); this.afisGit(dx < 0 ? 1 : -1); }
+          },
+        };
+      })(),
       yuzenGizli: acik ? 'false' : 'true',
       basaDon: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
       // Logo: sayfanın en üstüne (eskiden #ust'e gidiyordu; o bölüm başlığın altında, sayfa biraz aşağıda duruyordu)
