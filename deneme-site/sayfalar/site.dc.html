@@ -2736,7 +2736,8 @@ class Component extends DCLogic {
         { ikon: '🤝', ad: 'Orman Dostlarımızda indirimler' },
       ],
       dahilKutu: !tekId && !uyelikSayfa && !this.state.uyeGirisli && !yakinda,
-      dahilPop: !!this.state.dahilAcik && !tekId && !uyelikSayfa && !this.state.uyeGirisli && !yakinda && !this.state.sepetAcik && !this.state.cagriAcik,
+      // Açılışta çıkan küçük pencere kullanıcı isteğiyle kapalı (29.11.2026); sayfa içi kutu duruyor
+      dahilPop: false && !!this.state.dahilAcik && !tekId && !uyelikSayfa && !this.state.uyeGirisli && !yakinda && !this.state.sepetAcik && !this.state.cagriAcik,
       dahilKapat: () => { try { localStorage.setItem('fc_dahil_kapali', String(Date.now())); } catch (e) {} this.setState({ dahilAcik: false }); },
       dahilUyeOl: () => {
         try { localStorage.setItem('fc_dahil_kapali', String(Date.now())); } catch (e) {}
