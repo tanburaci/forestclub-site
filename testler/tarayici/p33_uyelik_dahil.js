@@ -9,7 +9,7 @@ let kalan = 0;
 const dogru = (k, ad) => { console.log(`${k ? 'GEÇTİ' : 'KALDI'}  ${ad}`); if (!k) kalan++; };
 const etk = { id: 7, tarih: gun(5), saat: '10.00', tur: 'bulusma', ad: 'Breakfast Club', kim: null, kontenjan: 30, bilet_fiyati: 1000, uyelere: 'ucretsiz',
   satilan_bilet: 0, durum: 'yayinda', aciklama: 'Kahvaltı', link: null };
-const veri = (yakinda = false) => ({ tablolar: { etkinlikler: [etk], ayarlar: [{ anahtar: 'yakinda', deger: yakinda }] }, rpc: { etkinlik_doluluk: () => [200, []], sayac_artir: () => [200, null] } });
+const veri = (yakinda = false) => ({ dahilKart: true, tablolar: { etkinlikler: [etk], ayarlar: [{ anahtar: 'yakinda', deger: yakinda }] }, rpc: { etkinlik_doluluk: () => [200, []], sayac_artir: () => [200, null] } });
 const POP = '[role="dialog"][aria-labelledby="fs-dahil-pop-baslik"]';
 
 (async () => {
