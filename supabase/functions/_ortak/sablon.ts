@@ -59,7 +59,8 @@ export const LOGO = '/_blob/1446f01d4f1e77e517c2b5c1ed9e8882.png';
 export function markaliHtmlYap(metin: string, site: string, resimler: unknown = []): string {
   const kok = String(site || '').replace(/\/$/, '');
   const liste = (Array.isArray(resimler) ? resimler : []).map(String).filter((r) => RESIM.test(r)).slice(0, 10);
-  const gorseller = liste.map((r, i) => `<tr><td style="padding:0 0 14px"><a href="${kacir(kok)}/" style="text-decoration:none">`
+  // Afişe tıklayınca afişin kendisi tam boy açılır (siteye gitmez)
+  const gorseller = liste.map((r, i) => `<tr><td style="padding:0 0 14px"><a href="${kacir(kok + r)}" style="text-decoration:none">`
     + `<img src="${kacir(kok + r)}" width="508" alt="${liste.length > 1 ? `${i + 1}. hafta programı` : 'Program'}" `
     + 'style="display:block;width:100%;max-width:508px;height:auto;border:2px solid #111111;border-radius:12px"></a></td></tr>').join('');
   return '<!doctype html><html lang="tr"><head><meta name="viewport" content="width=device-width,initial-scale=1">'
