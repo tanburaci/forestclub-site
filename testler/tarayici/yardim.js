@@ -35,6 +35,8 @@ const KAPAKSIZ = () => document.addEventListener('DOMContentLoaded', () => {
 async function sayfaAc(tarayici, veri, oturumJson) {
   const ctx = await tarayici.newContext();
   if (!veri.kapak) await ctx.addInitScript(KAPAKSIZ);  // veri.kapak: kapağın kendisini denemek için
+  // Açılıştaki "Üyeliğe neler dahil?" kartı diğer testlerin tıklamalarını kapatmasın; veri.dahilKart: kartın kendisini denemek için
+  if (!veri.dahilKart) await ctx.addInitScript(() => { try { localStorage.setItem('fc_dahil_kapali', String(Date.now())); } catch (e) {} });
   const page = await ctx.newPage();
   const istekler = [];
   const konsol = [];
