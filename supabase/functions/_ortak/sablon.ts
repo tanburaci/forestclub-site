@@ -46,8 +46,19 @@ function zenginMetinYap(metin: string): string {
       return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
         + `style="margin:0 0 14px;background:#F4F1EA;border-radius:12px;padding:6px 14px">${sat}</table>`;
     }
-    return `<p style="margin:0 0 14px">${kalin(baglanti(kacir(satirlar.join('\n')))).replace(/\n/g, '<br>')}</p>`;
+    // Tek başına bağlantı olan satır düğme olur (ödeme, şifre, yerini ayır…); kalan satırlar paragraf
+    const yazi = satirlar.filter((x) => !TEK_URL.test(x));
+    const dugmeler = satirlar.filter((x) => TEK_URL.test(x)).map(dugmeYap).join('');
+    return (yazi.length ? `<p style="margin:0 0 14px">${kalin(baglanti(kacir(yazi.join('\n')))).replace(/\n/g, '<br>')}</p>` : '') + dugmeler;
   }).join('');
+}
+
+const TEK_URL = /^https:\/\/\S+$/;
+function dugmeYap(u: string): string {
+  const ad = /\/dekont/.test(u) ? 'Dekontu yükle' : /sifre|recovery|token=|type=/i.test(u) ? 'Şifreni belirle'
+    : /\/e\/\d/.test(u) ? 'Yerini ayır' : /\/uyelik/.test(u) ? 'Üyeliğe git' : /\/anket|puan/.test(u) ? 'Ankete katıl' : 'Bağlantıyı aç';
+  return `<p style="margin:4px 0 18px"><a href="${kacir(u)}" style="display:inline-block;background:#111111;color:#FFFFFF;`
+    + `font:700 15px Figtree,Helvetica,Arial,sans-serif;text-decoration:none;padding:12px 24px;border-radius:999px">${ad} →</a></p>`;
 }
 
 // Görsel yalnız sitenin kendi /_blob dosyası olabilir (dışarıdan adres maile girmez)
@@ -55,8 +66,8 @@ const RESIM = /^\/_blob\/[a-f0-9]{32}\.(jpg|jpeg|png|webp)$/;
 export const LOGO = '/_blob/1446f01d4f1e77e517c2b5c1ed9e8882.png';
 
 // Kulüp görünümlü mail (üyelere duyuru): üstte logo, siyah çerçeveli kart, altta sırayla görseller ve siteye düğme.
-// Tablo düzeni: Gmail/Outlook/Apple Mail'de aynı görünsün diye. Sonu "</div></body></html>" (karekod eki buna yerleşir).
-export function markaliHtmlYap(metin: string, site: string, resimler: unknown = []): string {
+// Tablo düzeni: Gmail/Outlook/Apple Mail'de aynı görünsün diye. Karekod eki kartın içindeki <!--ek--> yerine konur.
+export function markaliHtmlYap(metin: string, site: string, resimler: unknown = [], dugme = false): string {
   const kok = String(site || '').replace(/\/$/, '');
   const liste = (Array.isArray(resimler) ? resimler : []).map(String).filter((r) => RESIM.test(r)).slice(0, 10);
   // Afişe tıklayınca afişin kendisi tam boy açılır (siteye gitmez)
@@ -75,22 +86,23 @@ export function markaliHtmlYap(metin: string, site: string, resimler: unknown = 
     + '<tr><td style="background:#FFFFFF;border:3px solid #111111;border-radius:16px;padding:26px 26px 12px">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
     + `<tr><td style="font:16px/1.6 Figtree,Helvetica,Arial,sans-serif;color:#111111">${zenginMetinYap(metin)}</td></tr>`
+    + '<tr><td><!--ek--></td></tr>'
     + gorseller
-    + `<tr><td align="center" style="padding:6px 0 18px"><a href="${kacir(kok)}/" style="display:inline-block;background:#111111;color:#FFFFFF;`
-    + 'font:700 16px Figtree,Helvetica,Arial,sans-serif;text-decoration:none;padding:14px 28px;border-radius:999px">Programa göz at</a></td></tr>'
+    + (dugme ? `<tr><td align="center" style="padding:6px 0 18px"><a href="${kacir(kok)}/" style="display:inline-block;background:#111111;color:#FFFFFF;`
+      + 'font:700 16px Figtree,Helvetica,Arial,sans-serif;text-decoration:none;padding:14px 28px;border-radius:999px">Programa göz at</a></td></tr>' : '')
     + '</table></td></tr>'
     + '<tr><td align="center" style="padding:18px 8px 0;font:700 12px Figtree,Helvetica,Arial,sans-serif;letter-spacing:.14em;color:#111111">'
     + 'MOVE • EAT • LISTEN • CONNECT</td></tr>'
     + `<tr><td align="center" style="padding:6px 8px 0;font:13px Figtree,Helvetica,Arial,sans-serif;color:#5E5E5E">Ormanda görüşürüz! · `
     + `<a href="${kacir(kok)}/" style="color:#5E5E5E">${kacir(kok.replace(/^https?:\/\//, ''))}</a></td></tr>`
-    + '</table></td></tr></table><div></div></body></html>';
+    + '</table></td></tr></table></body></html>';
 }
 
 export interface Ileti { konu: string; metin: string; html: string }
 
-// markali: { site } verilirse kulüp görünümlü HTML (veri.resimler görselleri eklenir)
-export function iletiYap(konu: string, metin: string, veri: Record<string, unknown>, markali?: { site: string }): Ileti {
+// markali: { site } verilirse kulüp görünümlü HTML (veri.resimler görselleri eklenir; dugme: "Programa göz at")
+export function iletiYap(konu: string, metin: string, veri: Record<string, unknown>, markali?: { site: string; dugme?: boolean }): Ileti {
   const doluMetin = doldur(metin, veri);
   return { konu: doldur(konu, veri).replace(/[\r\n]+/g, ' ').trim(), metin: markali ? doluMetin.replace(/\*\*([^*\n]+)\*\*/g, '$1') : doluMetin,
-    html: markali ? markaliHtmlYap(doluMetin, markali.site, veri.resimler) : htmlYap(doluMetin) };
+    html: markali ? markaliHtmlYap(doluMetin, markali.site, veri.resimler, !!markali.dugme) : htmlYap(doluMetin) };
 }

@@ -34,5 +34,7 @@ export function karekodlariEkle(html: string, metin: string): string {
   const bloklar = kodlar.map((k) => '<div style="text-align:center;margin:18px 0 6px">' + karekodTablo(k)
     + `<div style="font:700 15px Helvetica,Arial,sans-serif;letter-spacing:.06em;margin-top:6px">${k}</div></div>`).join('');
   const not = '<p style="margin:14px 0 0;font-size:14px;color:#3A3A3A;text-align:center">Girişte karekodu okut; okunmazsa kodu söylemen yeterli. Karekodların üye panelinde “Randevularım”da da var.</p>';
+  // Kulüp görünümlü mailde kartın içine, sade mailde sona
+  if (html.includes('<!--ek-->')) return html.replace('<!--ek-->', `${bloklar}${not}`);
   return html.replace(/<\/div><\/body><\/html>$/, `${bloklar}${not}</div></body></html>`);
 }
