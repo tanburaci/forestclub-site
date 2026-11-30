@@ -26,17 +26,19 @@ function oturum(id, email, aal = 'aal2', faktorler = aal === 'aal2' ? [{ id: 'fa
 }
 
 // Ana sayfadaki "Yakında" kapağı (index.html) siteyi tıklanamaz yapar; site testleri kapağın altındaki sayfayı dener
-const KAPAKSIZ = () => document.addEventListener('DOMContentLoaded', () => {
+// Christmas Market pop-up'ı (10 Aralık'a kadar) testlerin tıklamalarını kapatmasın
+const KAPAKSIZ = () => { try { localStorage.setItem('fc_xmas_kapali', '1'); } catch (e) {} document.addEventListener('DOMContentLoaded', () => {
   ['fc-yakinda', 'fc-yakinda-stil'].forEach((id) => { const k = document.getElementById(id); if (k) k.remove(); });
   const kok = document.getElementById('kok');
   if (kok) kok.removeAttribute('inert');
-});
+}); };
 
 async function sayfaAc(tarayici, veri, oturumJson) {
   const ctx = await tarayici.newContext();
   if (!veri.kapak) await ctx.addInitScript(KAPAKSIZ);  // veri.kapak: kapağın kendisini denemek için
   // Açılıştaki "Üyeliğe neler dahil?" kartı diğer testlerin tıklamalarını kapatmasın; veri.dahilKart: kartın kendisini denemek için
   if (!veri.dahilKart) await ctx.addInitScript(() => { try { localStorage.setItem('fc_dahil_kapali', String(Date.now())); } catch (e) {} });
+  if (!veri.xmasKart) await ctx.addInitScript(() => { try { localStorage.setItem('fc_xmas_kapali', '1'); } catch (e) {} });
   const page = await ctx.newPage();
   const istekler = [];
   const konsol = [];

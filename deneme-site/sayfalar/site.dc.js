@@ -51,6 +51,11 @@ class Component extends DCLogic {
     if (uyeK && uyeK.ad && uyeK.eposta) this.setState({ uAd: uyeK.ad, uEposta: uyeK.eposta, uTel: uyeK.tel || '', uKvkk: true, uUye: true });
     this.etkinligeGit();
     window.addEventListener('hashchange', () => this.etkinligeGit());
+    // Christmas Market pop-up'ı: 1,5 sn sonra; kapatan ya da düğmeye basan bir daha görmez
+    if (!location.hash) setTimeout(() => {
+      let kapali = false; try { kapali = !!localStorage.getItem('fc_xmas_kapali'); } catch (e) {}
+      if (!kapali) this.setState({ xmasAcik: true });
+    }, 1500);
     // Üyeliğe neler dahil pop-up'ı: 1,5 sn sonra; kapatan 7 gün boyunca görmez
     if (!location.hash) setTimeout(() => {
       let son = 0; try { son = Number(localStorage.getItem('fc_dahil_kapali')) || 0; } catch (e) {}
@@ -263,7 +268,7 @@ class Component extends DCLogic {
       const capa = b.id ? `etkinlik-${b.id}` : `etkinlik-${b.tarih}`;
       const paylasLink = b.id ? `${location.origin}/e/${b.id}` : `${location.origin}/#${capa}`;
       return {
-        ...b, takvim, satis: sat ? { ...sat } : null, afisVar: !!b.afis, afisAcik: false, afisAlt: `${b.ad} afişi`, linkVar: !!b.link && b.link !== '#',
+        ...b, takvim, satis: sat ? { ...sat } : null, afisVar: !!b.afis, afisAcik: false, afisAlt: `${b.ad} afişi`, linkVar: !!b.link && b.link !== '#' && !/\/form\/\?k=/.test(b.link), basvuruVar: /\/form\/\?k=/.test(b.link || ''),
         acik: false, acikYazi: 'false', metinSinif: 'fs-ozet', acYazi: b.id ? 'Etkinlik sayfası →' : '',
         sayfa: b.id ? `/e/${b.id}` : '',
         // Karta dokununca etkinliğin kendi sayfası açılır (aşağı açılan kart yok)
@@ -413,6 +418,9 @@ class Component extends DCLogic {
       tekUyeYazi, tekUyeVar: !!tekUyeYazi, tekKimVar: !!(tek && tek.kim), tekKim: tek && tek.kim ? `${tek.kim} ile` : '',
       tekZaman: tek ? `${tek.gun} ${tek.ay.charAt(0)}${tek.ay.slice(1).toLocaleLowerCase('tr-TR')} ${tek.haftaGunu}` : '',
       tekSaatVar: !!(tek && tek.saat), tekGecti: !!(tek && tek.tarih < BUGUN), tekGelecek: !!(tek && tek.tarih >= BUGUN && !tek.iptal), tekLinkVar: !!(tek && tek.linkVar),
+      // Etkinliğin bağlantısı özel form ise (ör. Christmas Market tezgâh başvurusu) sayfada belirgin başvuru kutusu
+      tekBasvuruVar: !!(tek && tek.basvuruVar && tek.tarih >= BUGUN && !tek.iptal), tekBasvuruLink: tek && tek.basvuruVar ? tek.link : '#',
+      tekBasvuruYazi: tek && /market|pazar/i.test(tek.ad || '') ? 'Tezgâh açmak için başvur' : 'Başvuru formunu doldur',
       tekAfisVar: !!(tek && tek.afis), tekSatisVar: !!(tek && tek.tarih >= BUGUN && !tek.iptal), tekIptal: !!(tek && tek.iptal), tekErtelendi: !!(tek && tek.ertelendi), tekAfisSinif: tek && tek.iptal ? 'fe-afis fe-iptal-afis' : 'fe-afis',
       cubukSinif: this.state.urunEkranda ? 'fe-cubuk fe-cubuk-gizli' : 'fe-cubuk',
       destekSinif: this.state.urunEkranda ? 'fs-destek fs-destek-gizli' : 'fs-destek',
@@ -872,6 +880,9 @@ class Component extends DCLogic {
         { ikon: '🤝', ad: 'Orman Dostlarımızda indirimler' },
       ],
       dahilKutu: !tekId && !uyelikSayfa && !this.state.uyeGirisli && !yakinda,
+      xmasPop: !!this.state.xmasAcik && !tekId && !uyelikSayfa && !yakinda && BUGUN <= '2026-12-10' && !this.state.sepetAcik && !this.state.cagriAcik,
+      xmasKapat: () => { try { localStorage.setItem('fc_xmas_kapali', '1'); } catch (e) {} this.setState({ xmasAcik: false }); },
+      xmasGit: () => { try { localStorage.setItem('fc_xmas_kapali', '1'); } catch (e) {} },
       // Açılışta çıkan küçük pencere kullanıcı isteğiyle kapalı (29.11.2026); sayfa içi kutu duruyor
       dahilPop: false && !!this.state.dahilAcik && !tekId && !uyelikSayfa && !this.state.uyeGirisli && !yakinda && !this.state.sepetAcik && !this.state.cagriAcik,
       dahilKapat: () => { try { localStorage.setItem('fc_dahil_kapali', String(Date.now())); } catch (e) {} this.setState({ dahilAcik: false }); },
