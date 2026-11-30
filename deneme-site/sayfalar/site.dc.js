@@ -418,9 +418,9 @@ class Component extends DCLogic {
       tekUyeYazi, tekUyeVar: !!tekUyeYazi, tekKimVar: !!(tek && tek.kim), tekKim: tek && tek.kim ? `${tek.kim} ile` : '',
       tekZaman: tek ? `${tek.gun} ${tek.ay.charAt(0)}${tek.ay.slice(1).toLocaleLowerCase('tr-TR')} ${tek.haftaGunu}` : '',
       tekSaatVar: !!(tek && tek.saat), tekGecti: !!(tek && tek.tarih < BUGUN), tekGelecek: !!(tek && tek.tarih >= BUGUN && !tek.iptal), tekLinkVar: !!(tek && tek.linkVar),
-      // Etkinliğin bağlantısı özel form ise (ör. Christmas Market tezgâh başvurusu) sayfada belirgin başvuru kutusu
+      // Etkinliğin bağlantısı özel form ise (ör. Christmas Market üretici başvurusu) sayfada belirgin başvuru kutusu
       tekBasvuruVar: !!(tek && tek.basvuruVar && tek.tarih >= BUGUN && !tek.iptal), tekBasvuruLink: tek && tek.basvuruVar ? tek.link : '#',
-      tekBasvuruYazi: tek && /market|pazar/i.test(tek.ad || '') ? 'Tezgâh açmak için başvur' : 'Başvuru formunu doldur',
+      tekBasvuruYazi: tek && /market|pazar/i.test(tek.ad || '') ? 'Üretici olarak başvur' : 'Başvuru formunu doldur',
       tekAfisVar: !!(tek && tek.afis), tekSatisVar: !!(tek && tek.tarih >= BUGUN && !tek.iptal), tekIptal: !!(tek && tek.iptal), tekErtelendi: !!(tek && tek.ertelendi), tekAfisSinif: tek && tek.iptal ? 'fe-afis fe-iptal-afis' : 'fe-afis',
       cubukSinif: this.state.urunEkranda ? 'fe-cubuk fe-cubuk-gizli' : 'fe-cubuk',
       destekSinif: this.state.urunEkranda ? 'fs-destek fs-destek-gizli' : 'fs-destek',

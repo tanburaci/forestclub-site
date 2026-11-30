@@ -610,7 +610,7 @@ footer#iletisim a[href^="/"]{display:inline-flex;align-items:center;min-height:4
       <div class="fs-xm-zaman"><span>📅 19 Aralık Cumartesi</span><span>🕑 14.00–21.00</span><span>📍 Pinya, Urla</span></div>
       <p class="fs-dahil-metin">Ağaçların altında küçük bir yılbaşı pazarı kuruyoruz. Gün ışığında alışveriş, gün batımında müzik ve uzun masalar.</p>
       <ul><li><span aria-hidden="true">🎁</span> El emeği, yerel üretim ve sürdürülebilir ürünler</li><li><span aria-hidden="true">🍲</span> Sokak lezzetleri</li><li><span aria-hidden="true">🎶</span> Müzik ve gün batımı</li></ul>
-      <a class="fs-btn" href="/form/?k=2454c7b8c5250e9309f22f2c7af9367a" onClick="{{ xmasGit }}">Tezgâh açmak için başvur</a>
+      <a class="fs-btn" href="/form/?k=2454c7b8c5250e9309f22f2c7af9367a" onClick="{{ xmasGit }}">Üretici olarak başvur</a>
       <span class="fs-xm-not">Son başvuru: 10 Aralık</span>
       <a class="fs-btn fs-btn-acik" href="/e/63" onClick="{{ xmasGit }}">Etkinliğe göz at</a>
       <button type="button" class="fs-dahil-kart-gec" onClick="{{ xmasKapat }}">Şimdi değil</button>
@@ -2325,9 +2325,9 @@ class Component extends DCLogic {
       tekUyeYazi, tekUyeVar: !!tekUyeYazi, tekKimVar: !!(tek && tek.kim), tekKim: tek && tek.kim ? `${tek.kim} ile` : '',
       tekZaman: tek ? `${tek.gun} ${tek.ay.charAt(0)}${tek.ay.slice(1).toLocaleLowerCase('tr-TR')} ${tek.haftaGunu}` : '',
       tekSaatVar: !!(tek && tek.saat), tekGecti: !!(tek && tek.tarih < BUGUN), tekGelecek: !!(tek && tek.tarih >= BUGUN && !tek.iptal), tekLinkVar: !!(tek && tek.linkVar),
-      // Etkinliğin bağlantısı özel form ise (ör. Christmas Market tezgâh başvurusu) sayfada belirgin başvuru kutusu
+      // Etkinliğin bağlantısı özel form ise (ör. Christmas Market üretici başvurusu) sayfada belirgin başvuru kutusu
       tekBasvuruVar: !!(tek && tek.basvuruVar && tek.tarih >= BUGUN && !tek.iptal), tekBasvuruLink: tek && tek.basvuruVar ? tek.link : '#',
-      tekBasvuruYazi: tek && /market|pazar/i.test(tek.ad || '') ? 'Tezgâh açmak için başvur' : 'Başvuru formunu doldur',
+      tekBasvuruYazi: tek && /market|pazar/i.test(tek.ad || '') ? 'Üretici olarak başvur' : 'Başvuru formunu doldur',
       tekAfisVar: !!(tek && tek.afis), tekSatisVar: !!(tek && tek.tarih >= BUGUN && !tek.iptal), tekIptal: !!(tek && tek.iptal), tekErtelendi: !!(tek && tek.ertelendi), tekAfisSinif: tek && tek.iptal ? 'fe-afis fe-iptal-afis' : 'fe-afis',
       cubukSinif: this.state.urunEkranda ? 'fe-cubuk fe-cubuk-gizli' : 'fe-cubuk',
       destekSinif: this.state.urunEkranda ? 'fs-destek fs-destek-gizli' : 'fs-destek',

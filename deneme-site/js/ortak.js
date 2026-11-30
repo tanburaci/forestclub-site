@@ -45,7 +45,7 @@
       const dil = window.FCDil(el.textContent);
       if (el.getAttribute('lang') !== dil) el.setAttribute('lang', dil);
       // data-dil-oto="kelime": karışık başlıkta (Türkçe + İngilizce) İngilizce kelimeler ayrı lang="en" ile sarılır
-      // (Christmas Market Tezgâh Başvurusu → CHRISTMAS noktasız I, BAŞVURUSU Türkçe). Yalnız sabit başlıklarda kullan.
+      // (Christmas Market Üretici Başvurusu → CHRISTMAS noktasız I, BAŞVURUSU Türkçe). Yalnız sabit başlıklarda kullan.
       if (el.dataset.dilOto === 'kelime' && dil === 'tr' && el.dataset.dilSarili !== el.textContent) kelimeSar(el);
     });
   };
