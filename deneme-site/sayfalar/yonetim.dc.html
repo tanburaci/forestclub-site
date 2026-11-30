@@ -591,7 +591,7 @@ label:has(> input[type="checkbox"]){min-height:44px;cursor:pointer}
             <sc-if value="{{ formAcik }}" hint-placeholder-val="{{ false }}">
               <form style="background: #FFFFFF; border-radius: 14px; border: 2px solid #111111; padding: 24px; display: flex; flex-direction: column; gap: 16px">
                 <h3 style="margin: 0; font-size: 20px">{{ formBaslik }}</h3>
-                <sc-if value="{{ duzenlemede }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: #5E5E5E; font-size: 14px">Tarih ve ad değişmez; tarihi değiştirmek için kartta “İptal / ertele”yi kullanın.</p></sc-if>
+                <sc-if value="{{ duzenlemede }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: #5E5E5E; font-size: 14px">Tarih değişmez; tarihi değiştirmek için kartta “İptal / ertele”yi kullanın. Adı buradan değiştirebilirsiniz.</p></sc-if>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
                   <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Tarih *
                     <input class="fc-input" type="date" value="{{ form.tarih }}" onChange="{{ alan.tarih }}" disabled="{{ duzenlemede }}">
@@ -610,7 +610,7 @@ label:has(> input[type="checkbox"]){min-height:44px;cursor:pointer}
                   </label>
                 </div>
                 <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Etkinlik adı *
-                  <input class="fc-input" type="text" placeholder="Örn. Sunset Club" value="{{ form.ad }}" onChange="{{ alan.ad }}" disabled="{{ duzenlemede }}">
+                  <input class="fc-input" type="text" placeholder="Örn. Sunset Club" value="{{ form.ad }}" onChange="{{ alan.ad }}">
                 </label>
                 <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Kim ile (eğitmen, DJ, konuk)
                   <input class="fc-input" type="text" placeholder="Örn. Taylan Aktuğ, Merve Bircan" value="{{ form.kim }}" onChange="{{ alan.kim }}">
@@ -2395,7 +2395,7 @@ class Component extends DCLogic {
         eklendiMesaj: window.FC ? `“${f.ad.trim()}” eklendi; sitede ve üye panelinde görünür.` : `“${f.ad.trim()}” eklendi. Duyurusu hazır olunca üyelere gönderilecek.`,
       }));
     };
-    // Düzenlenen etkinliği kaydeder (tarih ve ad değişmez); canlıda FCEtkinlikGuncelle
+    // Düzenlenen etkinliği kaydeder (tarih değişmez; ad değişebilir, 30.11.2026); canlıda FCEtkinlikGuncelle
     this.duzenlemeKaydet = () => {
       const f = this.state.form;
       const key = this.state.duzKey;
@@ -2405,12 +2405,21 @@ class Component extends DCLogic {
       if (min && min > kontenjan) return this.setState({ formHata: 'Minimum kişi kontenjandan büyük olamaz.' });
       const fiyat = Math.round(window.FCSayi(f.fiyat) ?? 0);
       const eski = this.state.etkinlikler.find((x) => `${x.tarih}|${x.ad}` === key);
-      const yeni = { ...eski, saat: f.saat.trim(), tur: f.tur, kim: f.kim.trim(), metin: f.metin.trim(), link: f.link.trim(), kontenjan, min, afis: f.afis || '',
+      const ad = f.ad.trim();
+      if (!ad) return this.setState({ formHata: 'Etkinlik adını yazın.' });
+      if (ad !== eski.ad && this.state.etkinlikler.some((x) => x !== eski && x.tarih === eski.tarih && x.ad === ad)) {
+        return this.setState({ formHata: 'Bu tarihte aynı adla bir etkinlik zaten var; adı biraz değiştirin.' });
+      }
+      const yeniKey = `${eski.tarih}|${ad}`;
+      // Ad değişince etkinliğe adla bağlı panel kayıtları (kayıtlılar, durum) yeni ada taşınır
+      const tasi = (m) => { if (!m || !(key in m) || yeniKey === key) return m; const { [key]: v, ...kalan } = m; return { ...kalan, [yeniKey]: v }; };
+      const yeni = { ...eski, ad, saat: f.saat.trim(), tur: f.tur, kim: f.kim.trim(), metin: f.metin.trim(), link: f.link.trim(), kontenjan, min, afis: f.afis || '',
         satis: fiyat > 0 ? { fiyat, uye: f.uye, satilan: eski.satis ? eski.satis.satilan : 0 } : null };
       const bitir = () => this.setState((s) => ({
         etkinlikler: s.etkinlikler.map((x) => (`${x.tarih}|${x.ad}` === key ? yeni : x)),
-        kayitlar: s.kayitlar[key] ? { ...s.kayitlar, [key]: { ...s.kayitlar[key], kontenjan } } : s.kayitlar,
-        form: { ...this.BOS }, formAcik: false, formHata: '', duzKey: null, eklendiMesaj: `“${eski.ad}” güncellendi.`,
+        kayitlar: tasi(s.kayitlar[key] ? { ...s.kayitlar, [key]: { ...s.kayitlar[key], kontenjan } } : s.kayitlar),
+        etkDurum: tasi(s.etkDurum),
+        form: { ...this.BOS }, formAcik: false, formHata: '', duzKey: null, eklendiMesaj: ad !== eski.ad ? `“${eski.ad}” adı “${ad}” oldu ✓` : `“${ad}” güncellendi.`,
       }));
       if (!window.FCEtkinlikGuncelle || !eski.id) return bitir();
       this.setState({ formHata: 'Kaydediliyor…' });

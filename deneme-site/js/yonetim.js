@@ -214,10 +214,10 @@
     const { error: e2 } = await sb.from('uyeler').update({ user_id: uid }).eq('id', uyeId).select('id').single();
     if (e2) throw new Error(e2.message);
   };
-  // Etkinlik düzenleme (tarih ve ad değişmez) ve afiş yükleme (herkese açık "afisler" deposu). Dönüş: afişin adresi
+  // Etkinlik düzenleme (tarih değişmez; ad değişebilir) ve afiş yükleme (herkese açık "afisler" deposu). Dönüş: afişin adresi
   window.FCEtkinlikGuncelle = async (id, e) => {
     const { error } = await sb.from('etkinlikler').update({
-      saat: e.saat || null, tur: e.tur, kim: e.kim || null, aciklama: e.metin || null, link: e.link || null, kontenjan: e.kontenjan,
+      ad: e.ad, saat: e.saat || null, tur: e.tur, kim: e.kim || null, aciklama: e.metin || null, link: e.link || null, kontenjan: e.kontenjan,
       min_kisi: e.min || null, bilet_fiyati: e.satis ? e.satis.fiyat : null, uyelere: e.satis ? e.satis.uye : null, afis: e.afis || null,
     }).eq('id', id).select('id').single();
     if (error) throw new Error(error.message);
