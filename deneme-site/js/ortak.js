@@ -10,7 +10,7 @@
     'scratch workshop with and of for kids mindfulness picnic cinema film night dinner wine edition coffee break brunch ' +
     'around under see you at people food brighter weekly event open call hello welcome jungle slow walk talk circle drum ' +
     'session meditation retreat market vintage art mini home sweet sunrise silent disco dance flow restorative ashtanga ' +
-    'kundalini pilates fitness hiking ride cooking class tasting gin tonic party festival the to in on we is it').split(' '));
+    'christmas xmas kundalini pilates fitness hiking ride cooking class tasting gin tonic party festival the to in on we is it').split(' '));
   const TR_HARF = /[çğıöşüÇĞİÖŞÜ]/;
   const enKelime = (w) => {
     const k = w.toLocaleLowerCase('en').replace(/['’].*$/, '');
@@ -26,12 +26,27 @@
   const st = document.createElement('style');
   st.textContent = '.fc-en,[data-dil-oto][lang="en"]{text-transform:uppercase}';
   (document.head || document.documentElement).appendChild(st);
+  const kelimeSar = (el) => {
+    const metin = el.textContent;
+    const p = metin.split(/([A-Za-zÇĞİÖŞÜçğıöşüâÂîÎûÛ'’]+)/);
+    if (p.some((w, i) => i % 2 && enKelime(w))) {
+      el.textContent = '';
+      p.forEach((w, i) => {
+        if (i % 2 && enKelime(w)) { const s = document.createElement('span'); s.lang = 'en'; s.textContent = w; el.appendChild(s); }
+        else if (w) el.appendChild(document.createTextNode(w));
+      });
+    }
+    el.dataset.dilSarili = metin;
+  };
   let bekliyor = false;
   const uygula = () => {
     bekliyor = false;
     document.querySelectorAll('[data-dil-oto]').forEach((el) => {
       const dil = window.FCDil(el.textContent);
       if (el.getAttribute('lang') !== dil) el.setAttribute('lang', dil);
+      // data-dil-oto="kelime": karışık başlıkta (Türkçe + İngilizce) İngilizce kelimeler ayrı lang="en" ile sarılır
+      // (Christmas Market Tezgâh Başvurusu → CHRISTMAS noktasız I, BAŞVURUSU Türkçe). Yalnız sabit başlıklarda kullan.
+      if (el.dataset.dilOto === 'kelime' && dil === 'tr' && el.dataset.dilSarili !== el.textContent) kelimeSar(el);
     });
   };
   const izle = () => {

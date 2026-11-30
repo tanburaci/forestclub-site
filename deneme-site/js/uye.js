@@ -9,10 +9,11 @@
   const { sb, bildir } = window.FC_ORTAK;
   const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
   const trTarih = (t) => t.split('-').reverse().join('.');
+  // Saat '11.00' ya da '11:00' yazılmış olabilir (30.11.2026: Aralık etkinlikleri iki noktalı girilmiş, panel 10.00 gösteriyordu)
   const saatler = (s) => {
     const [bas, son] = String(s || '10.00').split(/[–-]/).map((x) => x.trim());
-    if (son && /^\d{1,2}\.\d{2}$/.test(son)) return [bas, son];
-    const [h, m] = (bas.match(/^(\d{1,2})\.(\d{2})/) || [null, '10', '00']).slice(1);
+    if (son && /^\d{1,2}[.:]\d{2}$/.test(son)) return [bas.replace(':', '.'), son.replace(':', '.')];
+    const [h, m] = (bas.match(/^(\d{1,2})[.:](\d{2})/) || [null, '10', '00']).slice(1);
     return [`${h}.${m}`, `${String(Math.min(23, Number(h) + 2)).padStart(2, '0')}.${m}`];
   };
 

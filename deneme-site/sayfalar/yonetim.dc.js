@@ -259,7 +259,7 @@ class Component extends DCLogic {
       const liste = (st.etkinlikler || []).filter((x) => {
         const key = `${x.tarih}|${x.ad}`;
         if (!x.min || st.etkDurum[key] || (st.minDevam || {})[key]) return false;
-        const sa = (/^\s*(\d{1,2})\.(\d{2})/.exec(x.saat || '') || [null, '10', '00']);
+        const sa = (/^\s*(\d{1,2})[.:](\d{2})/.exec(x.saat || '') || [null, '10', '00']);
         const bas = Date.parse(`${x.tarih}T${sa[1].padStart(2, '0')}:${sa[2]}:00+03:00`);
         if (!(bas > simdi && bas - simdi <= 24 * 3600 * 1000)) return false;
         const k = st.kayitlar[key];
@@ -1840,12 +1840,24 @@ class Component extends DCLogic {
       // Başvurular: bölümler kapalı başlar, başlığa tıklayınca açılır
       ...(() => {
         const A = this.state.bvrAcik || {};
-        const k = ['dekont', 'bilet', 'cagri', 'gonullu'];
+        const k = ['dekont', 'bilet', 'cagri', 'xmas', 'gonullu'];
         return {
           bvrAcik: Object.fromEntries(k.map((x) => [x, !!A[x]])),
           bvrAcikYazi: Object.fromEntries(k.map((x) => [x, A[x] ? 'true' : 'false'])),
           bvrOk: Object.fromEntries(k.map((x) => [x, A[x] ? '▲' : '▼'])),
           bvrAc: Object.fromEntries(k.map((x) => [x, () => this.setState((st) => ({ bvrAcik: { ...(st.bvrAcik || {}), [x]: !(st.bvrAcik || {})[x] } }))])),
+          // Christmas Market başvuruları: özel formun cevapları (soru: cevap), en yeni üstte
+          xm: (() => {
+            const f = (this.state.formlar || []).find((x) => x.anahtar === '2454c7b8c5250e9309f22f2c7af9367a' || /christmas market/i.test(x.baslik || ''));
+            if (!f) return { var: false, sayi: '0', yok: true, liste: [], durum: '', tablo: () => {} };
+            const yazi = (v) => (Array.isArray(v) ? v.join(', ') : v == null ? '' : String(v));
+            const liste = [...(f.yanitlar || [])].reverse().map((y) => ({
+              ad: y.ad, tarih: y.tarih,
+              satirlar: (f.sorular || []).map((q) => ({ soru: q.metin, cevap: yazi((y.cevaplar || {})[q.id]) })).filter((r) => r.cevap),
+            }));
+            return { var: true, sayi: String(liste.length), yok: !liste.length, liste, durum: f.acik ? 'Form açık' : 'Form kapalı',
+              tablo: () => this.setState({ sekme: 'formlar', fmCevap: f.id }) };
+          })(),
           ...(() => {
             const liste = window.FC ? (window.FC.gonulluler || []) : [{ id: 1, ad: 'Deniz Yılmaz', eposta: 'deniz@ornek.com', tel: '0532 000 00 00', alanlar: ['Mutfak / ikram'], notlar: 'Hafta sonları uygunum.', durum: 'yeni', created_at: '2026-10-29T10:00:00Z' }];
             void this.state.gnlSurum;  // durum değişince yeniden çiz
