@@ -156,7 +156,20 @@
       return;
     }
     if (canli.nodeType !== 1) return;
-    for (const a of Array.from(canli.attributes)) if (!yeni.hasAttribute(a.name)) canli.removeAttribute(a.name);
+    // data-dil-oto: ortak.js'in yazdığı dil nitelikleri (lang, data-dil-sarili) yeniden çizimde silinmez (30.11.2026)
+    const dilOto = yeni.hasAttribute('data-dil-oto');
+    for (const a of Array.from(canli.attributes)) {
+      if (!yeni.hasAttribute(a.name) && !(dilOto && (a.name === 'lang' || a.name === 'data-dil-sarili'))) canli.removeAttribute(a.name);
+    }
+    // data-dil-oto="kelime": İngilizce kelimeler ortak.js'te <span lang="en"> ile sarılı; metin aynıysa dokunulmaz,
+    // değiştiyse düz metne dönülür ve ortak.js yeniden sarar
+    if (dilOto && yeni.getAttribute('data-dil-oto') === 'kelime') {
+      for (const a of Array.from(yeni.attributes)) if (canli.getAttribute(a.name) !== a.value) canli.setAttribute(a.name, a.value);
+      if (canli.textContent !== yeni.textContent) { canli.textContent = yeni.textContent; canli.removeAttribute('data-dil-sarili'); }
+      olaylariBagla(canli, yeni);
+      ozellikleriUygula(canli, yeni);
+      return;
+    }
     for (const a of Array.from(yeni.attributes)) if (canli.getAttribute(a.name) !== a.value) canli.setAttribute(a.name, a.value);
     olaylariBagla(canli, yeni);
     // data-dc-dis: içine başka bir sayfa bağlanmış kutu (ör. Yönetim › Düğün); içeriğine dokunulmaz

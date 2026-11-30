@@ -10,7 +10,7 @@
     'scratch workshop with and of for kids mindfulness picnic cinema film night dinner wine edition coffee break brunch ' +
     'around under see you at people food brighter weekly event open call hello welcome jungle slow walk talk circle drum ' +
     'session meditation retreat market vintage art mini home sweet sunrise silent disco dance flow restorative ashtanga ' +
-    'christmas xmas kundalini pilates fitness hiking ride cooking class tasting gin tonic party festival the to in on we is it').split(' '));
+    'christmas xmas gong qigong chi kundalini pilates fitness hiking ride cooking class tasting gin tonic party festival the to in on we is it').split(' '));
   const TR_HARF = /[çğıöşüÇĞİÖŞÜ]/;
   const enKelime = (w) => {
     const k = w.toLocaleLowerCase('en').replace(/['’].*$/, '');
@@ -52,7 +52,7 @@
   const izle = () => {
     uygula();
     new MutationObserver(() => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(uygula); } })
-      .observe(document.body, { childList: true, subtree: true, characterData: true });
+      .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['lang'] });
   };
   if (document.body) izle(); else document.addEventListener('DOMContentLoaded', izle);
 })();
