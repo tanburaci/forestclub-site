@@ -224,6 +224,13 @@
     // panelin "tarih|ad" anahtarı değişti: kontenjan, yoklama, paylaşım bağlantısı yeni anahtarla bu etkinliği bulsun
     if (window.FC && FC._keyEtk) FC._keyEtk[`${e.tarih}|${e.ad}`] = id;
   };
+  // Etkinliği duyurusuz sil (etkinlik_sil): kimseye mail gitmez; para izi olan etkinliği sunucu reddeder
+  window.FCEtkinlikSil = async (id) => {
+    const { data, error } = await sb.rpc('etkinlik_sil', { p_id: id });
+    if (error) throw new Error(error.message);
+    if (window.FC && FC._keyEtk) Object.keys(FC._keyEtk).forEach((k) => { if (FC._keyEtk[k] === id) delete FC._keyEtk[k]; });
+    return data;
+  };
   window.FCAfisYukle = async (dosya) => {
     const uzanti = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[dosya.type];
     const yol = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${uzanti}`;

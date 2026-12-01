@@ -1815,7 +1815,24 @@ class Component extends DCLogic {
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(() => this.setState({ etkLinkKopya: key }), () => window.prompt('Bağlantıyı kopyalayın:', u));
             else window.prompt('Bağlantıyı kopyalayın:', u);
           },
-          // Düzenle: aynı form, tarih ve ad kilitli (kayıtlar tarih|ad ile bağlı)
+          // Sil (01.12.2026): duyurusuz, mailsiz; para izi olan etkinliği sunucu reddeder ("İptal / ertele" kullanılır)
+          silAcik: this.state.silKey === key,
+          silMesaj: this.state.silKey === key ? this.state.silMesaj || '' : '',
+          silAc: () => this.setState({ silKey: key, silMesaj: '' }),
+          silVazgec: () => this.setState({ silKey: null, silMesaj: '' }),
+          silEvet: () => {
+            const o = this.state.etkinlikler.find((z) => `${z.tarih}|${z.ad}` === key);
+            if (!o) return;
+            const at = (m) => { if (!m || !(key in m)) return m; const { [key]: _, ...kalan } = m; return kalan; };
+            const bitir = () => this.setState((s) => ({
+              etkinlikler: s.etkinlikler.filter((z) => `${z.tarih}|${z.ad}` !== key), kayitlar: at(s.kayitlar), etkDurum: at(s.etkDurum),
+              silKey: null, silMesaj: '', etkPanel: s.etkPanel && s.etkPanel.key === key ? null : s.etkPanel, eklendiMesaj: `“${o.ad}” silindi; kimseye duyuru gitmedi.`,
+            }));
+            if (!window.FCEtkinlikSil || !o.id) return bitir();
+            this.setState({ silMesaj: 'Siliniyor…' });
+            window.FCEtkinlikSil(o.id).then(bitir, (h) => this.setState({ silMesaj: h.message }));
+          },
+          // Düzenle: aynı form (tarih ve ad da değişir)
           duzenle: () => {
             const o = this.state.etkinlikler.find((z) => `${z.tarih}|${z.ad}` === key);
             if (!o) return;

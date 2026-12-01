@@ -18,6 +18,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     // ---------- Yönetim: düzenle + afiş ----------
     const v = yonetimVerisi();
     v.tablolar.uyeler = v.tablolar.uyeler.slice(0, 5);
+    v.rpc.etkinlik_sil = (b) => [200, { silindi: b.p_id, kayit: 0 }];
     const y = await sayfaAc(tarayici, v, oturum('yon-1', 'yonetici@posta.test'));
     const yuklenen = [];
     await y.page.route(`${SB}/storage/v1/object/afisler/**`, (r) => {
@@ -45,6 +46,18 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     const g = y.istekler.find((x) => x.yontem === 'PATCH' && x.yol === '/rest/v1/etkinlikler');
     dogru(yuklenen.filter((y) => !y.includes('/paylas/')).length === 1 && yuklenen.some((y) => /\/afisler\/paylas\/.+\.jpg$/.test(y)) && g && g.govde.saat === '09.30–11.30' && g.govde.aciklama.startsWith('Ağaçların altında') && /\/afisler\/.+\.png$/.test(g.govde.afis) && g.govde.tarih === yeniTarih && g.govde.ad === 'Breakfast Club × Tai Chi',
       `düzenleme (tarih ve ad dahil) ve afiş kaydedildi (${JSON.stringify(g && g.govde)})`);
+    // Sil: onay kutusu, duyurusuz silme (etkinlik_sil), kart kaybolur
+    const kart = y.page.locator('article').filter({ hasText: 'Breakfast Club × Tai Chi' });
+    await kart.getByRole('button', { name: 'Sil', exact: true }).click();
+    await kart.getByText('Kimseye duyuru ya da mail gitmez', { exact: false }).waitFor({ timeout: 3000 });
+    await kart.getByRole('button', { name: 'Vazgeç', exact: true }).click();
+    dogru(await kart.getByText('Kimseye duyuru ya da mail gitmez', { exact: false }).count() === 0 && !y.istekler.some((x) => x.yol === '/rest/v1/rpc/etkinlik_sil'), 'sil: Vazgeç hiçbir şey silmez');
+    await kart.getByRole('button', { name: 'Sil', exact: true }).click();
+    await kart.getByRole('button', { name: 'Evet, sil', exact: true }).click();
+    await y.page.getByText('“Breakfast Club × Tai Chi” silindi; kimseye duyuru gitmedi.').waitFor({ timeout: 5000 });
+    const sil = y.istekler.filter((x) => x.yol === '/rest/v1/rpc/etkinlik_sil');
+    dogru(sil.length === 1 && Number.isInteger(sil[0].govde.p_id) && await y.page.locator('article').filter({ hasText: 'Breakfast Club × Tai Chi' }).count() === 0,
+      `sil: etkinlik_sil bir kez çağrıldı, kart kayboldu (${JSON.stringify(sil.map((x) => x.govde))})`);
     dogru(await y.page.getByRole('link', { name: 'Üye paneli' }).getAttribute('href') === '/uye', 'yönetim: tek tuşla üye paneline geçiş');
     // Yöneticinin kendi üyeliğini hesabına bağlaması
     await y.page.locator('button').filter({ hasText: /^Üyeler$/ }).first().click();
