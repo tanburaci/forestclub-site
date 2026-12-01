@@ -38,7 +38,7 @@ select is_empty($$
     and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
     and p.proname not in ('demo_adres_mi', 'etkinlik_doluluk', 'istanbul_bugun', 'sayac_artir', 'tanisma_etkinlikleri', 'tr_tarih', 'yonetici_mi', 'indirim_kodu_bak', 'bilet_istek_durum', 'giris_kontrol', 'uyelik_odeme_durum', 'destek_durum', 'uye_duyurusu_sayi', 'uye_duyurusu_gonder', 'uye_duyurusu_onizle', 'uye_duyurusu_deneme',
       'anket_gonder', 'dekont_karar', 'dondurma_bitir', 'elden_odeme', 'eposta_deneme', 'eposta_yeniden_dene',
-      'bilet_karar', 'dekont_bekliyor', 'uye_biletlerim', 'ozel_form', 'dugun_davet_bilgi', 'dugun_fiyatlari', 'dugun_gider_ekle', 'dugun_maliyet_kaydet', 'etkinlik_durum_degistir', 'etkinlik_kaydi', 'form_yanitla', 'giris_kaydet', 'kontenjan_degistir', 'profil_kaydet', 'saglik_ozeti',
+      'bilet_karar', 'dekont_bekliyor', 'uye_biletlerim', 'ozel_form', 'dugun_davet_bilgi', 'dugun_fiyatlari', 'dugun_gider_ekle', 'dugun_maliyet_kaydet', 'etkinlik_durum_degistir', 'etkinlik_sil', 'etkinlik_kaydi', 'form_yanitla', 'giris_kaydet', 'kontenjan_degistir', 'profil_kaydet', 'saglik_ozeti',
       'uye_anonimlestir', 'uye_bagla', 'uyelik_dondur', 'veri_kopyasi', 'veri_talebi_ac', 'yoklama_isaretle', 'tanisma_kartlari_ekle', 'tanisma_kart_ozeti', 'saat_oku',
       'etkinlik_urun_listesi', 'urun_siparis_durum', 'secki_listesi', 'urun_karar', 'urun_stok_ekle', 'envanter_adet_degis', 'planlama_sablon_uygula') $$,
   'giriş yapmış kullanıcı yalnız izinli işlevleri çalıştırabilir');
