@@ -591,10 +591,10 @@ label:has(> input[type="checkbox"]){min-height:44px;cursor:pointer}
             <sc-if value="{{ formAcik }}" hint-placeholder-val="{{ false }}">
               <form style="background: #FFFFFF; border-radius: 14px; border: 2px solid #111111; padding: 24px; display: flex; flex-direction: column; gap: 16px">
                 <h3 style="margin: 0; font-size: 20px">{{ formBaslik }}</h3>
-                <sc-if value="{{ duzenlemede }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: #5E5E5E; font-size: 14px">Tarih değişmez; tarihi değiştirmek için kartta “İptal / ertele”yi kullanın. Adı buradan değiştirebilirsiniz.</p></sc-if>
+                <sc-if value="{{ duzenlemede }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: #5E5E5E; font-size: 14px">Tarih ve adı buradan düzeltebilirsiniz (kayıtlılara mail gitmez). Etkinlik ertelendiyse ve kayıtlılara haber verilecekse kartta “İptal / ertele”yi kullanın.</p></sc-if>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
                   <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Tarih *
-                    <input class="fc-input" type="date" value="{{ form.tarih }}" onChange="{{ alan.tarih }}" disabled="{{ duzenlemede }}">
+                    <input class="fc-input" type="date" value="{{ form.tarih }}" onChange="{{ alan.tarih }}">
                   </label>
                   <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Saat
                     <input class="fc-input" type="text" placeholder="09.30 ya da 18.00–21.00" value="{{ form.saat }}" onChange="{{ alan.saat }}">
@@ -2407,19 +2407,23 @@ class Component extends DCLogic {
       const eski = this.state.etkinlikler.find((x) => `${x.tarih}|${x.ad}` === key);
       const ad = f.ad.trim();
       if (!ad) return this.setState({ formHata: 'Etkinlik adını yazın.' });
-      if (ad !== eski.ad && this.state.etkinlikler.some((x) => x !== eski && x.tarih === eski.tarih && x.ad === ad)) {
-        return this.setState({ formHata: 'Bu tarihte aynı adla bir etkinlik zaten var; adı biraz değiştirin.' });
+      // Tarih de düzeltilebilir (01.12.2026); kayıtlılara mail gitmez — haber verilecekse "İptal / ertele"
+      const tarih = f.tarih || eski.tarih;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(tarih)) return this.setState({ formHata: 'Tarihi seçin.' });
+      if ((ad !== eski.ad || tarih !== eski.tarih) && this.state.etkinlikler.some((x) => x !== eski && x.tarih === tarih && x.ad === ad)) {
+        return this.setState({ formHata: 'Bu tarihte aynı adla bir etkinlik zaten var; adı ya da tarihi değiştirin.' });
       }
-      const yeniKey = `${eski.tarih}|${ad}`;
-      // Ad değişince etkinliğe adla bağlı panel kayıtları (kayıtlılar, durum) yeni ada taşınır
+      const yeniKey = `${tarih}|${ad}`;
+      // Ad / tarih değişince etkinliğe bu anahtarla bağlı panel kayıtları (kayıtlılar, durum) yeni anahtara taşınır
       const tasi = (m) => { if (!m || !(key in m) || yeniKey === key) return m; const { [key]: v, ...kalan } = m; return { ...kalan, [yeniKey]: v }; };
-      const yeni = { ...eski, ad, saat: f.saat.trim(), tur: f.tur, kim: f.kim.trim(), metin: f.metin.trim(), link: f.link.trim(), kontenjan, min, afis: f.afis || '',
+      const yeni = { ...eski, tarih, ad, saat: f.saat.trim(), tur: f.tur, kim: f.kim.trim(), metin: f.metin.trim(), link: f.link.trim(), kontenjan, min, afis: f.afis || '',
         satis: fiyat > 0 ? { fiyat, uye: f.uye, satilan: eski.satis ? eski.satis.satilan : 0 } : null };
       const bitir = () => this.setState((s) => ({
         etkinlikler: s.etkinlikler.map((x) => (`${x.tarih}|${x.ad}` === key ? yeni : x)),
         kayitlar: tasi(s.kayitlar[key] ? { ...s.kayitlar, [key]: { ...s.kayitlar[key], kontenjan } } : s.kayitlar),
         etkDurum: tasi(s.etkDurum),
-        form: { ...this.BOS }, formAcik: false, formHata: '', duzKey: null, eklendiMesaj: ad !== eski.ad ? `“${eski.ad}” adı “${ad}” oldu ✓` : `“${ad}” güncellendi.`,
+        form: { ...this.BOS }, formAcik: false, formHata: '', duzKey: null, eklendiMesaj: tarih !== eski.tarih ? `“${ad}” tarihi ${tarih.split('-').reverse().join('.')} oldu ✓`
+          : ad !== eski.ad ? `“${eski.ad}” adı “${ad}” oldu ✓` : `“${ad}” güncellendi.`,
       }));
       if (!window.FCEtkinlikGuncelle || !eski.id) return bitir();
       this.setState({ formHata: 'Kaydediliyor…' });

@@ -181,19 +181,23 @@ class Component extends DCLogic {
       const eski = this.state.etkinlikler.find((x) => `${x.tarih}|${x.ad}` === key);
       const ad = f.ad.trim();
       if (!ad) return this.setState({ formHata: 'Etkinlik adını yazın.' });
-      if (ad !== eski.ad && this.state.etkinlikler.some((x) => x !== eski && x.tarih === eski.tarih && x.ad === ad)) {
-        return this.setState({ formHata: 'Bu tarihte aynı adla bir etkinlik zaten var; adı biraz değiştirin.' });
+      // Tarih de düzeltilebilir (01.12.2026); kayıtlılara mail gitmez — haber verilecekse "İptal / ertele"
+      const tarih = f.tarih || eski.tarih;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(tarih)) return this.setState({ formHata: 'Tarihi seçin.' });
+      if ((ad !== eski.ad || tarih !== eski.tarih) && this.state.etkinlikler.some((x) => x !== eski && x.tarih === tarih && x.ad === ad)) {
+        return this.setState({ formHata: 'Bu tarihte aynı adla bir etkinlik zaten var; adı ya da tarihi değiştirin.' });
       }
-      const yeniKey = `${eski.tarih}|${ad}`;
-      // Ad değişince etkinliğe adla bağlı panel kayıtları (kayıtlılar, durum) yeni ada taşınır
+      const yeniKey = `${tarih}|${ad}`;
+      // Ad / tarih değişince etkinliğe bu anahtarla bağlı panel kayıtları (kayıtlılar, durum) yeni anahtara taşınır
       const tasi = (m) => { if (!m || !(key in m) || yeniKey === key) return m; const { [key]: v, ...kalan } = m; return { ...kalan, [yeniKey]: v }; };
-      const yeni = { ...eski, ad, saat: f.saat.trim(), tur: f.tur, kim: f.kim.trim(), metin: f.metin.trim(), link: f.link.trim(), kontenjan, min, afis: f.afis || '',
+      const yeni = { ...eski, tarih, ad, saat: f.saat.trim(), tur: f.tur, kim: f.kim.trim(), metin: f.metin.trim(), link: f.link.trim(), kontenjan, min, afis: f.afis || '',
         satis: fiyat > 0 ? { fiyat, uye: f.uye, satilan: eski.satis ? eski.satis.satilan : 0 } : null };
       const bitir = () => this.setState((s) => ({
         etkinlikler: s.etkinlikler.map((x) => (`${x.tarih}|${x.ad}` === key ? yeni : x)),
         kayitlar: tasi(s.kayitlar[key] ? { ...s.kayitlar, [key]: { ...s.kayitlar[key], kontenjan } } : s.kayitlar),
         etkDurum: tasi(s.etkDurum),
-        form: { ...this.BOS }, formAcik: false, formHata: '', duzKey: null, eklendiMesaj: ad !== eski.ad ? `“${eski.ad}” adı “${ad}” oldu ✓` : `“${ad}” güncellendi.`,
+        form: { ...this.BOS }, formAcik: false, formHata: '', duzKey: null, eklendiMesaj: tarih !== eski.tarih ? `“${ad}” tarihi ${tarih.split('-').reverse().join('.')} oldu ✓`
+          : ad !== eski.ad ? `“${eski.ad}” adı “${ad}” oldu ✓` : `“${ad}” güncellendi.`,
       }));
       if (!window.FCEtkinlikGuncelle || !eski.id) return bitir();
       this.setState({ formHata: 'Kaydediliyor…' });
