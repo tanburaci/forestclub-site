@@ -214,13 +214,15 @@
     const { error: e2 } = await sb.from('uyeler').update({ user_id: uid }).eq('id', uyeId).select('id').single();
     if (e2) throw new Error(e2.message);
   };
-  // Etkinlik düzenleme (tarih değişmez; ad değişebilir) ve afiş yükleme (herkese açık "afisler" deposu). Dönüş: afişin adresi
+  // Etkinlik düzenleme (tarih ve ad değişebilir, 01.12.2026) ve afiş yükleme (herkese açık "afisler" deposu). Dönüş: afişin adresi
   window.FCEtkinlikGuncelle = async (id, e) => {
     const { error } = await sb.from('etkinlikler').update({
-      ad: e.ad, saat: e.saat || null, tur: e.tur, kim: e.kim || null, aciklama: e.metin || null, link: e.link || null, kontenjan: e.kontenjan,
+      tarih: e.tarih, ad: e.ad, saat: e.saat || null, tur: e.tur, kim: e.kim || null, aciklama: e.metin || null, link: e.link || null, kontenjan: e.kontenjan,
       min_kisi: e.min || null, bilet_fiyati: e.satis ? e.satis.fiyat : null, uyelere: e.satis ? e.satis.uye : null, afis: e.afis || null,
     }).eq('id', id).select('id').single();
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(/etkinlikler_tarih_ad_key|duplicate key/.test(error.message) ? 'Bu tarihte aynı adla bir etkinlik zaten var.' : error.message);
+    // panelin "tarih|ad" anahtarı değişti: kontenjan, yoklama, paylaşım bağlantısı yeni anahtarla bu etkinliği bulsun
+    if (window.FC && FC._keyEtk) FC._keyEtk[`${e.tarih}|${e.ad}`] = id;
   };
   window.FCAfisYukle = async (dosya) => {
     const uzanti = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[dosya.type];

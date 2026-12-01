@@ -30,17 +30,21 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await y.page.locator('button').filter({ hasText: /^Etkinlikler$/ }).first().click();
     await y.page.locator('article').filter({ hasText: 'Breakfast Club' }).getByRole('button', { name: 'Düzenle', exact: true }).click();
     await y.page.getByText('Etkinliği düzenle').waitFor({ timeout: 3000 });
-    dogru(await y.page.locator('input[type="date"]').first().isDisabled() && await y.page.getByLabel('Etkinlik adı *').inputValue() === 'Breakfast Club', 'düzenle: form dolu, tarih kilitli');
+    const tarihKutu = y.page.locator('input[type="date"]').first();
+    const eskiTarih = await tarihKutu.inputValue();
+    dogru(!(await tarihKutu.isDisabled()) && /^\d{4}-\d{2}-\d{2}$/.test(eskiTarih) && await y.page.getByLabel('Etkinlik adı *').inputValue() === 'Breakfast Club', 'düzenle: form dolu, tarih düzenlenebilir');
+    const yeniTarih = new Date(new Date(`${eskiTarih}T12:00:00Z`).getTime() + 86400000).toISOString().slice(0, 10);
+    await tarihKutu.fill(yeniTarih);
     await y.page.getByLabel('Etkinlik adı *').fill('Breakfast Club × Tai Chi');
     await y.page.getByLabel('Saat').fill('09.30–11.30');
     await y.page.getByLabel('Açıklama').fill('Ağaçların altında kahvaltı; çay ve kahve bizden.');
     await y.page.locator('input[type="file"][accept="image/jpeg,image/png,image/webp"]').setInputFiles({ name: 'afis.png', mimeType: 'image/png', buffer: PNG });
     await y.page.getByText('Afiş yüklendi ✓', { exact: false }).waitFor({ timeout: 5000 });
     await y.page.getByRole('button', { name: 'Etkinliği kaydet' }).click();
-    await y.page.getByText('“Breakfast Club” adı “Breakfast Club × Tai Chi” oldu ✓').waitFor({ timeout: 5000 });
+    await y.page.getByText(`“Breakfast Club × Tai Chi” tarihi ${yeniTarih.split('-').reverse().join('.')} oldu ✓`).waitFor({ timeout: 5000 });
     const g = y.istekler.find((x) => x.yontem === 'PATCH' && x.yol === '/rest/v1/etkinlikler');
-    dogru(yuklenen.filter((y) => !y.includes('/paylas/')).length === 1 && yuklenen.some((y) => /\/afisler\/paylas\/.+\.jpg$/.test(y)) && g && g.govde.saat === '09.30–11.30' && g.govde.aciklama.startsWith('Ağaçların altında') && /\/afisler\/.+\.png$/.test(g.govde.afis) && !('tarih' in g.govde) && g.govde.ad === 'Breakfast Club × Tai Chi',
-      `düzenleme (ad dahil) ve afiş kaydedildi (${JSON.stringify(g && g.govde)})`);
+    dogru(yuklenen.filter((y) => !y.includes('/paylas/')).length === 1 && yuklenen.some((y) => /\/afisler\/paylas\/.+\.jpg$/.test(y)) && g && g.govde.saat === '09.30–11.30' && g.govde.aciklama.startsWith('Ağaçların altında') && /\/afisler\/.+\.png$/.test(g.govde.afis) && g.govde.tarih === yeniTarih && g.govde.ad === 'Breakfast Club × Tai Chi',
+      `düzenleme (tarih ve ad dahil) ve afiş kaydedildi (${JSON.stringify(g && g.govde)})`);
     dogru(await y.page.getByRole('link', { name: 'Üye paneli' }).getAttribute('href') === '/uye', 'yönetim: tek tuşla üye paneline geçiş');
     // Yöneticinin kendi üyeliğini hesabına bağlaması
     await y.page.locator('button').filter({ hasText: /^Üyeler$/ }).first().click();
