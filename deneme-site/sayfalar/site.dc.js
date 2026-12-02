@@ -867,7 +867,7 @@ class Component extends DCLogic {
       dahilParagraflar: [
         'Yılın son ayına birlikte hareket ederek, üreterek, dinleyerek ve paylaşarak giriyoruz.',
         'Yoga, Tai Chi, Chi Gong, Ağrısız Yaşam Serileri, Tibet ses çanakları, yaratıcı atölyeler ve üyelerimizin katkılarıyla şekillenen buluşmalar…',
-        "19 Aralık'ta Christmas Market özelinde Sunset Club'da, 31 Aralık sabahı ise yılın son Common Table buluşmasında aynı masanın etrafında bir araya geliyoruz.",
+        "19–20 Aralık'ta Christmas Market özelinde Sunset Club'da, 31 Aralık sabahı ise yılın son Common Table buluşmasında aynı masanın etrafında bir araya geliyoruz.",
         'Forest Club Urla, doğanın içinde ortak deneyimler etrafında bir araya geldiğimiz, etkinlik temelli bir topluluk kulübü.',
         'Üyeliğe dahil buluşmalarımızın yanı sıra, özel atölyelerimizde üyelerimize %50 indirim sunuyoruz.',
       ],
