@@ -383,6 +383,8 @@ class Component extends DCLogic {
         // İptal edilen etkinlik: satış kapalı, fiyat üstü çizili (CSS), düğme "İptal edildi"
         if (b.iptal) return { ...b, fiyatYazi: b.fiyatEski ? TL(b.fiyatEski) : '', uyeYazi: '', kalanYazi: '', kalanStil: '', dolu: true, dugme: 'İptal edildi', dugmeStil: 'opacity:.5;cursor:default', sepeteEkle: () => {} };
         // Bilet satılmayan etkinlik üyelere ücretsiz (üye panelinden "Geliyorum")
+        // Herkese açık (bilet yok, giriş serbest): üyelik yazısı yok
+        if (!b.satis && b.herkese) return { ...b, fiyatYazi: 'Giriş ücretsiz', uyeYazi: 'Herkese açık', kalanYazi: '', kalanStil: '', dolu: true, dugme: 'Kayıt gerekmez', dugmeStil: 'opacity:.5;cursor:default', sepeteEkle: () => {} };
         if (!b.satis) return { ...b, fiyatYazi: canli ? 'Üyelere ücretsiz' : '', uyeYazi: canli ? 'Üye panelinden yerini ayırt' : '', kalanYazi: '', kalanStil: '', dolu: true, dugme: canli ? 'Yalnız üyeler' : 'Yakında satışta', dugmeStil: 'opacity:.5;cursor:default', sepeteEkle: () => {} };
         if (yakinda) return { ...b, fiyatYazi: TL(b.satis.fiyat), uyeYazi: b.satis.uye === 'ucretsiz' ? 'Üyelere ücretsiz' : '', kalanYazi: '', kalanStil: '', dolu: true, dugme: 'Açılışta satışta', dugmeStil: 'opacity:.5;cursor:default', sepeteEkle: () => {} };
         const key = `${b.tarih}|${b.ad}`;
@@ -406,10 +408,10 @@ class Component extends DCLogic {
     const uyelikSayfa = !tekId && /^\/uyelik\/?$/.test(location.pathname);
     const tekHam = tekId ? tumu.find((b) => String(b.id) === String(tekId)) : null;
     const tek = tekHam ? (tekHam.tarih >= BUGUN ? urunYap(tekHam) : { ...tekHam, fiyatYazi: '', uyeYazi: '', kalanYazi: '', dolu: true, dugme: 'Gerçekleşti', dugmeStil: 'opacity:.5;cursor:default', sepeteEkle: () => {} }) : null;
-    const tekUyeYazi = tek && tek.satis ? (tek.satis.uye === 'ucretsiz' ? 'Üyeliğe dahil' : tek.satis.uye === 'yuzde50' ? 'Üyelere %50' : '') : (tek ? 'Üyeliğe dahil' : '');
+    const tekUyeYazi = tek && tek.satis ? (tek.satis.uye === 'ucretsiz' ? 'Üyeliğe dahil' : tek.satis.uye === 'yuzde50' ? 'Üyelere %50' : '') : (tek ? (tek.herkese ? 'Herkese açık' : 'Üyeliğe dahil') : '');
     const digerler = tumu.filter((b) => b.tarih >= BUGUN && !b.iptal && b.id && String(b.id) !== String(tekId)).slice(0, 3).map((b) => ({
       ...b, sayfa: `/e/${b.id}`, zaman: `${b.gun} ${b.ay.charAt(0)}${b.ay.slice(1).toLocaleLowerCase('tr-TR')} ${b.haftaGunu}${b.saat ? ` · ${b.saat}` : ''}`,
-      uyeKisa: b.satis ? (b.satis.uye === 'ucretsiz' ? 'Üyeliğe dahil' : b.satis.uye === 'yuzde50' ? 'Üyelere %50' : '') : 'Üyeliğe dahil', afisVar: !!b.afis,
+      uyeKisa: b.satis ? (b.satis.uye === 'ucretsiz' ? 'Üyeliğe dahil' : b.satis.uye === 'yuzde50' ? 'Üyelere %50' : '') : (b.herkese ? 'Herkese açık' : 'Üyeliğe dahil'), afisVar: !!b.afis,
     }));
     return {
       ...this.urunGorunum(tek, kartAcik),
@@ -436,6 +438,11 @@ class Component extends DCLogic {
       tekRandevu: () => { if (!tek || tek.dolu) return; tek.sepeteEkle(); this.setState({ sepetAcik: true, sAdim: 'sepet', sHata: '' }); },
       uyeDugme: this.state.uyeGirisli ? 'Panelim' : 'Üye girişi',
       telUyeOl: !this.state.uyeGirisli,
+      // Üretici başvurusu (Christmas Market formu, son gün 10 Aralık): üye olmayana Üye ol + Üretici yan yana, üyeye Üye ol yerine Üretici
+      ureticiAcik: BUGUN <= '2026-12-10',
+      uyeOlGoster: !this.state.uyeGirisli,
+      telUretici: !!this.state.uyeGirisli && BUGUN <= '2026-12-10',
+      telCiftSinif: BUGUN <= '2026-12-10' ? 'fs-tel-cift iki' : 'fs-tel-cift',
       // Ürün kartları
       urunVals: null,
       sepetVar: sepetToplamAdet > 0 && !this.state.sepetAcik,
