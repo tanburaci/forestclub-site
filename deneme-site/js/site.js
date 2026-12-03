@@ -37,6 +37,8 @@
         id: e.id, tarih: e.tarih, gun: g, ay: AYLAR[Number(m) - 1], haftaGunu: GUNLER[new Date(`${e.tarih}T12:00:00`).getDay()],
         ad: e.ad, saat: e.saat || '', tur: e.tur, metin: e.aciklama || e.kim || '', link: e.link || '#', afis: e.afis || '',
         ...(satis ? { satis } : {}),
+        // Bilet satılmayan ama herkese açık etkinlik (Christmas Market gibi): "Yalnız üyeler" yazmaz
+        ...(e.herkese_acik ? { herkese: true } : {}),
         // Ertelenen etkinlik yeni tarihinde yayında; duyuru yazısı varsa sarı ERTELENDİ kurdelesi (tarihi geçene kadar)
         ...(e.eski_tarih && e.durum_duyuru && e.tarih >= B ? { ertelendi: true, ertelemeYazi: e.durum_duyuru } : {}),
       };
