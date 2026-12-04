@@ -119,7 +119,8 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await u.page.getByText('Merhaba Deniz').waitFor({ timeout: 15000 });
     dogru(await u.page.getByRole('link', { name: 'Yönetim paneli' }).getAttribute('href') === '/yonetim', 'üye: yönetici olan üyede yönetim paneline geçiş');
     await u.page.locator('button').filter({ hasText: /^Etkinlikler$/ }).first().click();
-    dogru(await u.page.getByRole('img', { name: 'Breakfast Club afişi' }).count() === 0, 'üye: afiş kapalı kartta görünmüyor');
+    // Afiş kartta hep görünür (yönetimdeki kart gibi, kullanıcı isteği 05.12.2026)
+    dogru(await u.page.getByRole('img', { name: 'Breakfast Club afişi' }).count() === 1, 'üye: afiş kartta görünüyor');
     dogru(await u.page.getByRole('button', { name: 'Randevu oluştur' }).count() === 1 && await u.page.getByText('Takvime ekle').count() === 0
       && await u.page.getByText('Bilet satışı yok').count() === 0, 'üye: "Randevu oluştur" var; "Takvime ekle" ve boş bilet düğmesi yok');
     // Ayrıntılar etkinliğin kendi sayfasında (/e/<id>)
