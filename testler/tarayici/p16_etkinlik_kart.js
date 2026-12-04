@@ -53,12 +53,28 @@ const etk = { id: 7, tarih: gun(6), saat: '10.00', tur: 'bulusma', ad: 'Breakfas
     const u = await sayfaAc(tarayici, { tablolar: { uyeler: [uye], odemeler: [], etkinlikler: [etk], etkinlik_kayitlari: [], anket_yanitlari: [], uyelik_dondurmalari: [], ayarlar: [] },
       rpc: { etkinlik_doluluk: () => [200, []], dekont_bekliyor: () => [200, false] } }, oturum('uye-1', 'deniz@posta.test'));
     await u.page.route('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' }, body: QG }));
+    if (process.env.AFIS_DOSYA) await u.page.route(AFIS, (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: require('fs').readFileSync(process.env.AFIS_DOSYA) }));
     await u.page.setViewportSize({ width: 390, height: 844 });
     await u.page.goto(`${SITE}/uye/`);
     await u.page.getByText('Merhaba Deniz').waitFor({ timeout: 15000 });
     await u.page.locator('button').filter({ hasText: /^Etkinlikler$/ }).first().click();
     const uk = u.page.locator('article.fu-kart').filter({ hasText: 'Breakfast Club' });
     await uk.waitFor({ timeout: 5000 });
+    // Afiş kartta hep görünür (yönetimdeki kart gibi, 05.12.2026); dokununca tam ekran, sayfa değişmez
+    const ukAfis = uk.locator('.fu-etk-kart-afis img');
+    dogru(await ukAfis.count() === 1 && (await ukAfis.getAttribute('src')) === AFIS && await ukAfis.isVisible(), 'üye: afiş kartta görünüyor');
+    if (process.env.EKRAN) await u.page.screenshot({ path: `${process.env.EKRAN}/uye-390.png`, fullPage: false });
+    await uk.locator('.fu-etk-kart-afis').click();
+    const utam = u.page.getByRole('dialog', { name: 'Breakfast Club afişi' });
+    dogru(await utam.isVisible() && u.page.url().endsWith('/uye/'), 'üye: afişe dokununca tam ekran açıldı, sayfa değişmedi');
+    await u.page.keyboard.press('Escape');
+    dogru(await utam.count() === 0, 'üye: tam ekran Esc ile kapandı');
+    if (process.env.EKRAN) {
+      await u.page.setViewportSize({ width: 1280, height: 900 });
+      await uk.scrollIntoViewIfNeeded();
+      await u.page.screenshot({ path: `${process.env.EKRAN}/uye-1280.png` });
+      await u.page.setViewportSize({ width: 390, height: 844 });
+    }
     // Üye panelinde de karta dokununca etkinliğin kendi sayfası açılır
     await u.page.route(`${SITE}/e/**`, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><title>etkinlik</title>' }));
     await uk.getByText('Normal fiyat 600 TL', { exact: false }).click();
