@@ -268,6 +268,12 @@ html.gok-gece .fs-ilk-ekran header .fs-uye-giris{background:#FFFFFF;color:#11111
 .fs-afis-ac{display:block;flex:0 0 min(300px,42%);width:min(300px,42%);margin-top:4px;padding:0;border:0;background:transparent;cursor:zoom-in}
 @media (max-width: 640px){.fs-etk-detay{flex-direction:column}.fs-afis-ac{flex:none;width:100%;max-width:360px;align-self:center}}
 .fs-afis-ac img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+/* Kartta afiş her zaman (yönetim/üye paneliyle aynı): solda; telefonda üstte tam genişlik (05.12.2026) */
+.fs-kart-afis{display:block;flex:0 0 min(240px,28%);padding:0;border:0;background:transparent;cursor:zoom-in}
+.fs-kart-afis img{display:block;width:100%;height:auto;border:2px solid #111111;border-radius:12px}
+.fs-gecmis .fs-kart-afis{flex-basis:min(160px,22%)}
+.fs-iptal .fs-kart-afis img{filter:grayscale(1);opacity:.6}
+@media (max-width: 640px){.fs-kart-afis,.fs-gecmis .fs-kart-afis{flex:1 1 100%;max-width:440px;margin:0 auto}}
 .fs-tam{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;cursor:zoom-out}
 .fs-tam img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
 .fs-tam-ok{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:2px solid #FFFFFF;background:rgba(17,17,17,.75);color:#FFFFFF;font:700 34px/1 Figtree,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 4px}
@@ -1249,6 +1255,9 @@ Buluşmalar ✓</p>
               <div class="fs-iptal-not fs-ertele-not">Ertelendi: {{ b.ertelemeYazi }}</div>
               <span class="fs-iptal-kurdele fs-ertele-kurdele" aria-hidden="true">ERTELENDİ</span>
             </sc-if>
+            <sc-if value="{{ b.afisVar }}" hint-placeholder-val="{{ true }}">
+              <button type="button" class="fs-kart-afis" onClick="{{ b.afisAc }}" aria-label="Afişi tam ekran aç"><img src="{{ b.afis }}" alt="{{ b.afisAlt }}" loading="lazy"></button>
+            </sc-if>
             <div style="width: 76px; flex: none; text-align: center; background: #111111; color: #FFFFFF; border-radius: 10px; padding: 10px 0">
               <div style="font-size: 28px; font-weight: 700; line-height: 1">{{ b.gun }}</div>
               <div style="font-size: 12px; font-weight: 700; letter-spacing: .06em">{{ b.ay }}</div>
@@ -1261,9 +1270,6 @@ Buluşmalar ✓</p>
               </div>
               <div style="color: #111111; font-weight: 600; font-size: 15px">{{ b.saat }} · Pinya, Urla</div>
               <div class="fs-etk-detay">
-                <sc-if value="{{ b.afisAcik }}" hint-placeholder-val="{{ false }}">
-                  <button type="button" class="fs-afis-ac" onClick="{{ b.afisAc }}" aria-label="Afişi tam ekran aç"><img src="{{ b.afis }}" alt="{{ b.afisAlt }}" loading="lazy"></button>
-                </sc-if>
                 <div class="{{ b.metinSinif }}" style="color: #5E5E5E; font-size: 15px; line-height: 1.5; white-space: pre-line; flex: 1; min-width: 0">{{ b.metin }}</div>
               </div>
               <sc-if value="{{ b.acik }}" hint-placeholder-val="{{ false }}">
@@ -1346,6 +1352,9 @@ Buluşmalar ✓</p>
       <ol class="fs-gecmis" aria-label="Geçmiş etkinlikler" style="list-style: none; margin: 0; padding: 4px 14px 12px 4px; display: flex; flex-direction: column; gap: 14px">
         <sc-for list="{{ gecmisler }}" as="b" hint-placeholder-count="6">
           <li id="{{ b.capa }}" class="fs-kart-ac" style="{{ b.kart }}" onClick="{{ b.kartTikla }}" tabindex="0" aria-expanded="{{ b.acikYazi }}">
+            <sc-if value="{{ b.afisVar }}" hint-placeholder-val="{{ true }}">
+              <button type="button" class="fs-kart-afis" onClick="{{ b.afisAc }}" aria-label="Afişi tam ekran aç"><img src="{{ b.afis }}" alt="{{ b.afisAlt }}" loading="lazy"></button>
+            </sc-if>
             <div style="width: 76px; flex: none; text-align: center; background: #111111; color: #FFFFFF; border-radius: 10px; padding: 10px 0">
               <div style="font-size: 28px; font-weight: 700; line-height: 1">{{ b.gun }}</div>
               <div style="font-size: 12px; font-weight: 700; letter-spacing: .06em">{{ b.ay }}</div>
@@ -1358,9 +1367,6 @@ Buluşmalar ✓</p>
               </div>
               <div style="color: #111111; font-weight: 600; font-size: 15px">{{ b.saat }}</div>
               <div class="fs-etk-detay">
-                <sc-if value="{{ b.afisAcik }}" hint-placeholder-val="{{ false }}">
-                  <button type="button" class="fs-afis-ac" onClick="{{ b.afisAc }}" aria-label="Afişi tam ekran aç"><img src="{{ b.afis }}" alt="{{ b.afisAlt }}" loading="lazy"></button>
-                </sc-if>
                 <div class="{{ b.metinSinif }}" style="color: #5E5E5E; font-size: 15px; line-height: 1.5; white-space: pre-line; flex: 1; min-width: 0">{{ b.metin }}</div>
               </div>
               <sc-if value="{{ b.acik }}" hint-placeholder-val="{{ false }}">
@@ -2182,7 +2188,7 @@ class Component extends DCLogic {
       const capa = b.id ? `etkinlik-${b.id}` : `etkinlik-${b.tarih}`;
       const paylasLink = b.id ? `${location.origin}/e/${b.id}` : `${location.origin}/#${capa}`;
       return {
-        ...b, takvim, satis: sat ? { ...sat } : null, afisVar: !!b.afis, afisAcik: false, afisAlt: `${b.ad} afişi`, linkVar: !!b.link && b.link !== '#' && !/\/form\/\?k=/.test(b.link), basvuruVar: /\/form\/\?k=/.test(b.link || ''),
+        ...b, takvim, satis: sat ? { ...sat } : null, afisVar: !!b.afis, afisAlt: `${b.ad} afişi`, linkVar: !!b.link && b.link !== '#' && !/\/form\/\?k=/.test(b.link), basvuruVar: /\/form\/\?k=/.test(b.link || ''),
         acik: false, acikYazi: 'false', metinSinif: 'fs-ozet', acYazi: b.id ? 'Etkinlik sayfası →' : '',
         sayfa: b.id ? `/e/${b.id}` : '',
         // Karta dokununca etkinliğin kendi sayfası açılır (aşağı açılan kart yok)

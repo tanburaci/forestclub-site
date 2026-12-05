@@ -27,7 +27,13 @@ const etk = { id: 7, tarih: gun(6), saat: '10.00', tur: 'bulusma', ad: 'Breakfas
     await kart.waitFor({ timeout: 15000 });
     const metin = kart.locator('.fs-ozet');
     dogru(await metin.count() === 1 && (await metin.evaluate((e) => e.scrollHeight > e.clientHeight + 4)), 'site: kart önce kısa özet (açıklama kısaltılmış)');
-    dogru(await kart.locator('.fs-afis-ac').count() === 0, 'site: kapalı kartta afiş yok');
+    const kAfis = kart.locator('.fs-kart-afis img');
+    dogru(await kAfis.count() === 1 && await kAfis.isVisible() && (await kAfis.getAttribute('src')) === AFIS, 'site: afiş kartta görünüyor (yönetimdeki gibi)');
+    if (process.env.EKRAN) await kart.screenshot({ path: `${process.env.EKRAN}/ana-tel.png` });
+    await kart.locator('.fs-kart-afis').click();
+    dogru(await s.page.getByRole('dialog', { name: 'Breakfast Club afişi' }).isVisible() && s.page.url() === `${SITE}/`, 'site: kartta afişe dokununca tam ekran, sayfa değişmez');
+    await s.page.keyboard.press('Escape');
+    dogru(await s.page.locator('.fs-tam').count() === 0, 'site: kart afişi tam ekranı Esc ile kapandı');
     // Karta dokununca etkinliğin kendi sayfası (/e/<id>) açılır; yerelde Edge Function yerine ana sayfa HTML'i
     await s.page.route(`${SITE}/e/**`, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: require('fs').readFileSync(path.join(DENEME, 'index.html'), 'utf8') }));
     await kart.locator('h3').click();
