@@ -268,7 +268,7 @@ class Component extends DCLogic {
       const capa = b.id ? `etkinlik-${b.id}` : `etkinlik-${b.tarih}`;
       const paylasLink = b.id ? `${location.origin}/e/${b.id}` : `${location.origin}/#${capa}`;
       return {
-        ...b, takvim, satis: sat ? { ...sat } : null, afisVar: !!b.afis, afisAcik: false, afisAlt: `${b.ad} afişi`, linkVar: !!b.link && b.link !== '#' && !/\/form\/\?k=/.test(b.link), basvuruVar: /\/form\/\?k=/.test(b.link || ''),
+        ...b, takvim, satis: sat ? { ...sat } : null, afisVar: !!b.afis, afisAlt: `${b.ad} afişi`, linkVar: !!b.link && b.link !== '#' && !/\/form\/\?k=/.test(b.link), basvuruVar: /\/form\/\?k=/.test(b.link || ''),
         acik: false, acikYazi: 'false', metinSinif: 'fs-ozet', acYazi: b.id ? 'Etkinlik sayfası →' : '',
         sayfa: b.id ? `/e/${b.id}` : '',
         // Karta dokununca etkinliğin kendi sayfası açılır (aşağı açılan kart yok)
