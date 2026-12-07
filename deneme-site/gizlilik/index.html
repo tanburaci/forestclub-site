@@ -19,6 +19,7 @@ nav{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:40px;padding-top:18px;bord
 nav a{display:inline-flex;align-items:center;min-height:44px}
 .logolar{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.logolar img{height:28px;width:auto;max-width:100%}
 </style>
+<script src="/js/olcum.js?v=202612071930" defer></script>
 </head>
 <body>
 <main>
@@ -98,6 +99,7 @@ nav a{display:inline-flex;align-items:center;min-height:44px}
 <li>Üyelik ve kayıt altyapısı için kullanılan web sitesi barındırma, veritabanı ve e-posta gönderim hizmeti sağlayıcıları (Cloudflare, Supabase, Resend).</li>
 <li>Kartla ödemelerde ödeme hizmet sağlayıcısı (Shopier; kart bilgileri yalnız ödeme sağlayıcısının sayfasında girilir, sitemize ulaşmaz) ve havale / EFT için ilgili banka.</li>
 <li>Formlarda otomatik (bot) gönderimleri önlemek için Cloudflare Turnstile (IP adresi ve tarayıcı bilgileri).</li>
+<li>Yalnız çerez bandında onay verdiyseniz, reklam ölçümü için Meta Platforms (Meta pikseli ve Dönüşüm API'si; ayrıntı aşağıda “Çerezler”).</li>
 <li>Sayfanın açılması sırasında yazı tipleri (Google Fonts), site kütüphaneleri (jsDelivr) ve hava durumu bilgisi (Open-Meteo; yalnız etkinlik alanının konumu gönderilir) sağlayıcıları; bu sağlayıcılar teknik olarak IP adresinizi görebilir.</li>
 <li>Ödeme işlemlerinin yürütülmesi amacıyla bankalar ve ödeme hizmeti sağlayıcıları.</li>
 <li>Mevzuat gereği yetkili kamu kurum ve kuruluşları.</li>
@@ -144,9 +146,9 @@ nav a{display:inline-flex;align-items:center;min-height:44px}
 <h2>Ek: Web sitesi ve ödeme</h2>
 <p><strong>Kart bilgileri:</strong> Kartla ödemeler <strong>Shopier</strong> altyapısıyla yapılır. Kart bilgileriniz bize ulaşmaz, sitemizde saklanmaz; ödeme sayfası Shopier tarafından SSL ile korunur.</p>
 <p><strong>Site altyapısı:</strong> Web sitesi ve üye paneli için barındırma (Cloudflare) ve veritabanı (Supabase), e-posta gönderimi (Resend) ve ödeme (Shopier) hizmet sağlayıcıları kullanılır.</p>
-<p><strong>Çerezler:</strong> Sitede reklam ya da takip çerezi kullanılmaz. Yalnız oturumunuzu açık tutmak için tarayıcınızın yerel depolaması kullanılır.</p>
+<p><strong>Çerezler:</strong> Oturumunuzu açık tutmak için tarayıcınızın yerel depolaması kullanılır. Ayrıca, yalnız sitenin altındaki bantta <strong>“Kabul et”</strong> derseniz, reklamlarımızın ölçülmesi için Meta (Facebook) pikseli çalışır ve Meta çerezleri (_fbp, _fbc) bırakılır; sayfa görüntüleme, etkinlik sayfası görüntüleme, bilet sürecini başlatma ve onaylanan bilet satın alma olayları Meta Platforms'a iletilir. Kabul ettiyseniz bilet ödemeniz onaylandığında e-posta adresiniz ve telefon numaranız tek yönlü şifrelenmiş (SHA-256 özet) olarak, tutar, etkinlik numarası, IP adresiniz ve tarayıcı bilgisiyle birlikte Meta'nın Dönüşüm API'sine (Conversions API) gönderilir. Kabul etmezseniz bunların hiçbiri yapılmaz. Tercihinizi istediğiniz zaman değiştirebilirsiniz: <button type="button" data-cerez-tercih style="font:inherit;text-decoration:underline;background:none;border:0;padding:0;cursor:pointer;color:inherit">Çerez tercihimi değiştir</button>.</p>
 
-<p style="margin-top:28px">FOREST CLUB URLA · We listen carefully.<br>Aydınlatma Metni Sürümü: 1.1 · Tarih: 03.11.2026</p>
+<p style="margin-top:28px">FOREST CLUB URLA · We listen carefully.<br>Aydınlatma Metni Sürümü: 1.2 · Tarih: 07.12.2026</p>
 <nav aria-label="Sözleşmeler"><a href="/hakkimizda/">Hakkımızda</a><a href="/teslimat-iade/">Teslimat ve İade Şartları</a><a href="/gizlilik/">Gizlilik Sözleşmesi ve KVKK Aydınlatma Metni</a><a href="/mesafeli-satis/">Mesafeli Satış Sözleşmesi</a><a href="/">Ana sayfa</a></nav>
 <div class="logolar"><img src="/_blob/odeme/logo-kart.png" alt="Mastercard, Visa, American Express, Troy" width="300" height="32" style="height: 28px; width: auto; max-width: 100%"></div>
 </main>

@@ -18,6 +18,7 @@
 // Tanışma, bilet ve özel formda KVKK onayı zorunlu; onay riza_kayitlari'na yazılır.
 //
 // Secrets: TURNSTILE_SECRET (zorunlu), IP_TUZU (isteğe bağlı; IP özetine katılır), SHOPIER_PAT (kart ödemeleri)
+// Meta ölçümü: bilet_adres'te v.olcum (yalnız çerez onayıyla) → bilet_istekleri.olcum (bkz. göç 20270114000000_meta_olcum)
 import { CORS, json, servisIstemcisi } from '../_ortak/ortak.ts';
 import { odemeUrunuAc, shopierHazir } from '../_ortak/shopier.ts';
 
@@ -150,7 +151,25 @@ async function rizaYaz(tur: string, eposta: unknown): Promise<void> {
   if (error) console.error('riza_kayitlari', tur, error);
 }
 
-async function isle(tur: string, v: Record<string, unknown>): Promise<unknown> {
+// Meta ölçümü (yalnız ziyaretçi çerez bandında onay verdiyse tarayıcı "olcum" gönderir): bilet isteğine yazılır, ödeme
+// onaylanınca meta-olay Edge Function'ı satışı Meta Dönüşüm API'sine bildirir
+function olcumBilgisi(v: Record<string, unknown>, baglam: { ip: string; ua: string }): Record<string, string> | null {
+  const o = v.olcum;
+  if (!o || typeof o !== 'object') return null;
+  const x = o as Record<string, unknown>;
+  const kimlik = (d: unknown) => (typeof d === 'string' && /^fb\.\d\.\d{10,13}\.[\w.-]{1,400}$/.test(d) ? d : null);
+  const sayfa = typeof x.sayfa === 'string' && /^https:\/\//.test(x.sayfa) ? x.sayfa.slice(0, 500) : null;
+  const sonuc: Record<string, string> = {};
+  const fbp = kimlik(x.fbp), fbc = kimlik(x.fbc);
+  if (fbp) sonuc.fbp = fbp;
+  if (fbc) sonuc.fbc = fbc;
+  if (sayfa) sonuc.sayfa = sayfa;
+  if (baglam.ip !== 'bilinmiyor') sonuc.ip = baglam.ip.slice(0, 60);
+  if (baglam.ua) sonuc.ua = baglam.ua.slice(0, 500);
+  return sonuc;
+}
+
+async function isle(tur: string, v: Record<string, unknown>, baglam: { ip: string; ua: string } = { ip: 'bilinmiyor', ua: '' }): Promise<unknown> {
   adDenetle(v);
   // Giriş yapmış üye (bilet) KVKK'yı üyelikte onayladı; ziyaretçi kutuyu işaretlemeli
   const uyeOturumu = tur === 'bilet_adres' && typeof v.oturum === 'string' && v.oturum.length > 0;
@@ -210,6 +229,11 @@ async function isle(tur: string, v: Record<string, unknown>): Promise<unknown> {
         p_ad: metin(v.ad, 200), p_eposta: metin(v.eposta, 200), p_tel: metin(v.tel, 60), p_kalemler: kalemler, p_user: kullanici, p_dosya: yol,
         p_yol: odemeYolu, p_kod: metin(v.kod, 40).trim() || null,
       }) as { id: number; tutar: number };
+      const olcum = olcumBilgisi(v, baglam);
+      if (olcum) {
+        const { error } = await servisIstemcisi().from('bilet_istekleri').update({ olcum }).eq('id', istek.id);
+        if (error) console.error('olcum', error);  // ölçüm yazılamazsa bilet akışı durmaz
+      }
       if (odemeYolu === 'kart') {
         const site = (Deno.env.get('SITE_ADRESI') || 'https://www.forestcluburla.com').replace(/\/$/, '');
         // Ürün adı sepetteki bütün etkinlikleri sayar (kişi kaç etkinliğe bilet aldığını Shopier'de de görsün);
@@ -304,7 +328,7 @@ Deno.serve(async (istek) => {
 
     if (!TURNSTILE_GEREKMEZ.has(tur)) await turnstileDogrula(govde.jeton, ip);
     try {
-      const sonuc = await isle(tur, veri);
+      const sonuc = await isle(tur, veri, { ip, ua: istek.headers.get('user-agent') || '' });
       if (KVKK_GEREKEN.has(tur) && veri.kvkk === true) await rizaYaz(tur, veri.eposta);
       return json(200, { sonuc });
     } catch (h) {
