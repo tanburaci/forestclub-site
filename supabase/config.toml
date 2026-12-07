@@ -433,3 +433,7 @@ verify_jwt = false
 # Shopier ödeme bildirimi (webhook): JWT yok, Shopier-Signature imzası işlevin içinde doğrulanır
 [functions.shopier-bildirim]
 verify_jwt = false
+
+# Meta Dönüşüm API'si: onaylanan bilet satışını Meta'ya bildirir (tetikleyici / pg_cron; x-zamanlayici ile)
+[functions.meta-olay]
+verify_jwt = false

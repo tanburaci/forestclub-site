@@ -141,6 +141,12 @@
     const kok = document.getElementById('kok');
     try {
       window.FCS = await veriYukle();
+      // Etkinlik sayfası açıldı (Meta ViewContent; yalnız çerez onayı varsa, olcum.js)
+      const tekEtk = window.FCS.tek && window.FCS.etkinlikler.find((e) => e.id === window.FCS.tek);
+      if (tekEtk && window.FCOlcum) {
+        window.FCOlcum.olay('ViewContent', { content_ids: [String(tekEtk.id)], content_name: tekEtk.ad, content_type: 'product',
+          ...(tekEtk.satis ? { value: tekEtk.satis.fiyat, currency: 'TRY' } : {}) });
+      }
       if (window.FCS.ayar.yakinda === false) kapagiKaldir(); else kapagiGoster();
     } catch (h) {
       kapagiGoster();

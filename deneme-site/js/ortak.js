@@ -216,10 +216,23 @@
   // Etkinlik bileti (havale + dekont): 1) istek açılır, sunucu tutarı söyler ve yerleri dekont gelene dek ayırmaz;
   // 2) dekont imzalı adrese yüklenir, istek yöneticinin onayına düşer. kalemler: [{etkinlik: id, adet}]
   // yol: kart (Shopier ödeme sayfası adresi döner) | havale (dekont yükleme hakkı) | nakit (yer ayrılır)
+  // Meta ölçümü (yalnız çerez onayı varsa, olcum.js): istek açılınca InitiateCheckout; tarayıcı kimlikleri (_fbp / _fbc)
+  // isteğe yazılır ki ödeme onaylanınca sunucu satışı (Purchase) aynı kişiye bağlayabilsin
+  const biletOlcum = {};
+  const icerik = (kalemler) => ({
+    content_ids: (kalemler || []).map((k) => String(k.etkinlik)), content_type: 'product',
+    num_items: (kalemler || []).reduce((t, k) => t + (Number(k.adet) || 0), 0), currency: 'TRY',
+  });
   window.FCSBiletAc = async ({ kalemler, ad, eposta, tel, yol, kod, kvkk }) => {
     const { data: { session } } = await sb.auth.getSession();
-    return formGonder('bilet_adres', { kalemler, ad, eposta: String(eposta || '').trim().toLowerCase(), tel, yol: yol || 'havale', kod: kod || null, kvkk: kvkk === true,
-      oturum: session ? session.access_token : null });
+    const olcum = window.FCOlcum ? window.FCOlcum.bilgi() : null;
+    const h = await formGonder('bilet_adres', { kalemler, ad, eposta: String(eposta || '').trim().toLowerCase(), tel, yol: yol || 'havale', kod: kod || null, kvkk: kvkk === true,
+      oturum: session ? session.access_token : null, ...(olcum ? { olcum } : {}) });
+    if (window.FCOlcum && h && h.id) {
+      biletOlcum[h.id] = { ...icerik(kalemler), value: Number(h.tutar) || 0 };
+      window.FCOlcum.olay('InitiateCheckout', { ...biletOlcum[h.id] });
+    }
+    return h;
   };
   // Shopier ödeme penceresi. Instagram / Facebook / TikTok uygulama içi tarayıcısında açılır pencere tüm ekranı kaplayan
   // boş (beyaz) bir sayfa olur ve geri dönülemez (28.11.2026 şikâyeti): orada pencere açılmaz, ödeme sayfası aynı
@@ -244,6 +257,12 @@
   window.FCSBiletDurum = async (id, eposta) => {
     const { data, error } = await sb.rpc('bilet_istek_durum', { p_id: Number(id) || 0, p_eposta: String(eposta || '').trim().toLowerCase() });
     if (error) throw new Error(error.message);
+    // Shopier ödemesi bu sayfada görüldü: satış (sunucu da aynı eventID ile bildirir; Meta bir kez sayar)
+    if (data === 'onaylandi' && biletOlcum[id] && window.FCOlcum) {
+      const veri = biletOlcum[id];
+      delete biletOlcum[id];  // bir kez
+      window.FCOlcum.olay('Purchase', veri, `bilet-${id}`);
+    }
     return data;
   };
   // İndirim kodu: geçerliyse {kod, tur: 'yuzde' | 'tl', deger}; tutar sunucuda yeniden hesaplanır

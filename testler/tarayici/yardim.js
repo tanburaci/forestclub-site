@@ -27,7 +27,7 @@ function oturum(id, email, aal = 'aal2', faktorler = aal === 'aal2' ? [{ id: 'fa
 
 // Ana sayfadaki "Yakında" kapağı (index.html) siteyi tıklanamaz yapar; site testleri kapağın altındaki sayfayı dener
 // Christmas Market pop-up'ı (10 Aralık'a kadar) testlerin tıklamalarını kapatmasın
-const KAPAKSIZ = () => { try { localStorage.setItem('fc_xmas_kapali', '1'); } catch (e) {} document.addEventListener('DOMContentLoaded', () => {
+const KAPAKSIZ = () => { try { localStorage.setItem('fc_xmas_kapali', '1'); if (!localStorage.getItem('fc_cerez')) localStorage.setItem('fc_cerez', 'hayir'); } catch (e) {} document.addEventListener('DOMContentLoaded', () => {
   ['fc-yakinda', 'fc-yakinda-stil'].forEach((id) => { const k = document.getElementById(id); if (k) k.remove(); });
   const kok = document.getElementById('kok');
   if (kok) kok.removeAttribute('inert');
@@ -39,6 +39,12 @@ async function sayfaAc(tarayici, veri, oturumJson) {
   // Açılıştaki "Üyeliğe neler dahil?" kartı diğer testlerin tıklamalarını kapatmasın; veri.dahilKart: kartın kendisini denemek için
   if (!veri.dahilKart) await ctx.addInitScript(() => { try { localStorage.setItem('fc_dahil_kapali', String(Date.now())); } catch (e) {} });
   if (!veri.xmasKart) await ctx.addInitScript(() => { try { localStorage.setItem('fc_xmas_kapali', '1'); } catch (e) {} });
+  // Meta çerez bandı diğer testlerin tıklamalarını kapatmasın; veri.cerez: 'bant' (karar yok) | 'evet' (kabul edilmiş)
+  // (KAPAKSIZ da 'hayir' yazar; bu betik ondan sonra çalışır)
+  // Yalnız ilk açılışta (yeniden yüklemede ziyaretçinin bantta verdiği karar korunur)
+  await ctx.addInitScript((k) => { try { if (sessionStorage.getItem('fc_test_cerez')) return; sessionStorage.setItem('fc_test_cerez', '1');
+    if (k) localStorage.setItem('fc_cerez', k); else localStorage.removeItem('fc_cerez'); } catch (e) {} },
+    veri.cerez === 'bant' ? '' : (veri.cerez === 'evet' ? 'evet' : 'hayir'));
   const page = await ctx.newPage();
   const istekler = [];
   const konsol = [];
