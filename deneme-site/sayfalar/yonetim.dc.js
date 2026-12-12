@@ -817,6 +817,14 @@ class Component extends DCLogic {
       },
     };
   }
+  // Katılımcı telefonu: yazı + dokununca arama bağlantısı (kullanıcı isteği 12.12.2026)
+  telAlan(tel) {
+    const rakam = String(tel || '').replace(/\D/g, '');
+    if (!rakam) return { tel: '', telLink: null };
+    const yerel = rakam.length === 10 ? `0${rakam}` : rakam.length === 12 && rakam.startsWith('90') ? `0${rakam.slice(2)}` : rakam;
+    const yazi = yerel.length === 11 ? `${yerel.slice(0, 4)} ${yerel.slice(4, 7)} ${yerel.slice(7, 9)} ${yerel.slice(9)}` : String(tel);
+    return { tel: yazi, telLink: `tel:${yerel}` };
+  }
   // Kapıda kamera: okunan kod yoklama kutusuna yazılır ve hemen işlenir
   kameraKapat() {
     if (this.kameraDur) { this.kameraDur(); this.kameraDur = null; }
@@ -1098,7 +1106,7 @@ class Component extends DCLogic {
           kisiler: k.kayitli.map((i) => {
             const geldi = k.gelen.includes(i);
             return {
-              ad: this.KISILER[i], kod: KOD(i), basili: geldi ? 'true' : 'false', yazi: geldi ? 'Geldi ✓' : 'Gelmedi',
+              ad: this.KISILER[i], ...this.telAlan((this.DEMO.kisiler[i] || {}).tel), kod: KOD(i), basili: geldi ? 'true' : 'false', yazi: geldi ? 'Geldi ✓' : 'Gelmedi',
               stil: `font:700 14px Figtree,sans-serif;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;border:2px solid #111111;${geldi ? 'background:#111111;color:#FFFFFF' : 'background:#FFFFFF;color:#111111'}`,
               degis: () => kGuncelle({ gelen: geldi ? k.gelen.filter((x) => x !== i) : [...k.gelen, i] }),
             };
@@ -1112,8 +1120,8 @@ class Component extends DCLogic {
             const tanisma = this.state.biletler.filter((b) => etkId && b.etkinlikId === etkId);
             return {
               biletliVar: istekler.length > 0, tanismaVar: tanisma.length > 0,
-              biletliler: istekler.map(({ i, k }) => ({ ad: i.ad, eposta: i.eposta, adet: `${k.adet} kişi`, durum: i.durum === 'onaylandi' ? 'Bilet onaylı' : 'Dekont incelemede' })),
-              tanismalar: tanisma.map((b) => ({ ad: b.ad, eposta: b.eposta, referans: b.referans ? `Referans: ${b.referans}` : '', durum: b.durum === 'geldi' ? 'Geldi ✓' : b.durum === 'uye' ? 'Üye oldu' : 'Gelmedi' })),
+              biletliler: istekler.map(({ i, k }) => ({ ad: i.ad, eposta: i.eposta, ...this.telAlan(i.tel), adet: `${k.adet} kişi`, durum: i.durum === 'onaylandi' ? 'Bilet onaylı' : 'Dekont incelemede' })),
+              tanismalar: tanisma.map((b) => ({ ad: b.ad, eposta: b.eposta, ...this.telAlan(b.tel), referans: b.referans ? `Referans: ${b.referans}` : '', durum: b.durum === 'geldi' ? 'Geldi ✓' : b.durum === 'uye' ? 'Üye oldu' : 'Gelmedi' })),
               hepsiSayi: `${k.kayitli.length} üye · ${istekler.reduce((t, x) => t + Number(x.k.adet || 0), 0)} bilet · ${tanisma.length} tanışma`,
             };
           })(),
